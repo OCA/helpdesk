@@ -3,6 +3,7 @@ import time
 from odoo.tests import Form, RecordCapturer
 
 from .common import TestHelpdeskTicketBase
+from .test_helpdesk_fetchmail import EMAIL_TPL
 
 
 class TestHelpdeskTicket(TestHelpdeskTicketBase):
@@ -303,3 +304,71 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
                 )
             )
             self.assertIn(expected_greeting, greeting_email.body_html)
+
+    def _get_ticket_mails(self, ticket):
+        return self.env["mail.mail"].search(
+            [("model", "=", "helpdesk.ticket"), ("res_id", "=", ticket.id)]
+        )
+
+    def test_create_ticket_with_mail_template(self):
+        new_stage = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_new")
+        new_stage.team_ids = [(6, 0, [self.team_a.id])]
+        new_stage.mail_template_id = self.env.ref(
+            "helpdesk_mgmt.closed_ticket_template"
+        )
+        ticket = (
+            self.env["helpdesk.ticket"]
+            .with_context(tracking_disable=False, mail_notrack=False)
+            .create(
+                {
+                    "name": "I'm a robot, hello",
+                    "team_id": self.team_a.id,
+                    "stage_id": new_stage.id,
+                    "description": "Description",
+                }
+            )
+        )
+        self.env.cr.flush()
+        ticket_good_reception = self._get_ticket_mails(ticket)
+        self.assertEqual(len(ticket_good_reception), 1)
+        self.assertIn("closed", ticket_good_reception.subject)
+
+    def test_create_ticket_from_alias_mail(self):
+        server = self.env["fetchmail.server"].create(
+            {
+                "name": "Demo server",
+                "server_type": "pop",
+                "server": "pop3.example.com",
+            }
+        )
+        new_stage = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_new")
+        new_stage.team_ids = [(6, 0, [self.team_a.id])]
+        new_stage.mail_template_id = self.env.ref(
+            "helpdesk_mgmt.closed_ticket_template"
+        )
+        email = "from@me.com"
+        ticket_id = (
+            self.env["mail.thread"]
+            .with_context(
+                default_fetchmail_server_id=server.id,
+                tracking_disable=False,
+                mail_notrack=False,
+            )
+            .message_process(
+                "helpdesk.ticket",
+                EMAIL_TPL.format(
+                    email_from=email,
+                    to="team_a_alias@example.com",
+                    cc=email,
+                    subject="Hello Ticket",
+                    msg_id="<test@example.com>",
+                ),
+                custom_values={"team_id": self.team_a.id},
+            )
+        )
+        self.env.cr.flush()
+        ticket = self.env["helpdesk.ticket"].browse(ticket_id)
+        self.assertEqual(ticket.stage_id, new_stage)
+        ticket_good_reception = self._get_ticket_mails(ticket)
+        self.assertEqual(len(ticket_good_reception), 1)
+        self.assertIn("closed", ticket_good_reception.subject)
