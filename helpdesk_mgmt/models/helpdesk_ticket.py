@@ -386,7 +386,9 @@ class HelpdeskTicket(models.Model):
         # Use mail gateway tools to search for partners to subscribe.
         # The customer is subscribed explicitly, since message_post no longer
         # subscribes external authors.
-        email_list = tools.email_split(msg.get("cc") or "")
+        email_list = tools.email_split(
+            (msg.get("to") or "") + "," + (msg.get("cc") or "")
+        )
         partner_ids = ticket.partner_id.ids + [
             p.id
             for p in self.env["mail.thread"]._mail_find_partner_from_emails(
@@ -420,12 +422,6 @@ class HelpdeskTicket(models.Model):
             for ticket in self:
                 if ticket.partner_id:
                     suggested[ticket.id]["partners"] |= ticket.partner_id
-                elif ticket.partner_email:
-                    suggested[ticket.id]["email_to_lst"] += (
-                        tools.mail.email_split_and_format_normalize(
-                            ticket.partner_email
-                        )
-                    )
         except AccessError:
             # no read access rights -> just ignore suggested recipients because this
             # imply modifying followers
