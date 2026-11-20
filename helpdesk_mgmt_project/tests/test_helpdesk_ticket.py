@@ -2,17 +2,24 @@ from odoo.addons.helpdesk_mgmt.tests.common import TestHelpdeskTicketBase
 
 
 class TestHelpdeskTicketProject(TestHelpdeskTicketBase):
+    _test_user_groups = (
+        "helpdesk_mgmt.group_helpdesk_user",
+        "project.group_project_user",
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         Ticket = cls.env["helpdesk.ticket"]
-        Project = cls.env["project.project"]
+        Project = cls.env["project.project"].sudo()
         Task = cls.env["project.task"]
         cls.ticket = cls.ticket_a_unassigned
         cls.ticket2 = Ticket.create({"name": "Test 2", "description": "Ticket test2"})
         cls.project1 = Project.create({"name": "Test Helpdesk-Project 1"})
-        cls.milestone = cls.env["project.milestone"].create(
-            {"name": "My milestone", "project_id": cls.project1.id}
+        cls.milestone = (
+            cls.env["project.milestone"]
+            .sudo()
+            .create({"name": "My milestone", "project_id": cls.project1.id})
         )
         cls.task_project1 = Task.create(
             {"name": "Test Task Helpdesk-Project 1", "project_id": cls.project1.id}
@@ -107,24 +114,18 @@ class TestHelpdeskTicketProject(TestHelpdeskTicketBase):
         action = single_ticket_task.action_view_ticket()
         self.assertEqual(action["res_id"], self.ticket.id)
 
-    def test_project_update_buttons(self):
-        """Test that the project update button is only visible to users with the
-        'Project / Project Manager' group.
-        """
-        user = self._create_new_internal_user(groups="project.group_project_user")
-
-        buttons = self.project1.with_user(user)._get_stat_buttons()
-        self.assertFalse(
-            any(
-                button["action"] == "action_open_helpdesk_tickets" for button in buttons
+    def test_project_embedded_actions(self):
+        """Test embedded actions and action_open_helpdesk_tickets."""
+        group_own = self.env.ref("helpdesk_mgmt.group_helpdesk_user_own")
+        for xmlid in (
+            "helpdesk_mgmt_project.project_embedded_action_helpdesk_tickets",
+            "helpdesk_mgmt_project.project_embedded_action_helpdesk_tickets_dashboard",
+        ):
+            embedded_action = self.env.ref(xmlid)
+            self.assertEqual(
+                embedded_action.python_method, "action_open_helpdesk_tickets"
             )
-        )
-        buttons = self.project1._get_stat_buttons()
-        self.assertTrue(
-            any(
-                button["action"] == "action_open_helpdesk_tickets" for button in buttons
-            )
-        )
+            self.assertIn(group_own, embedded_action.groups_ids)
         action = self.project1.action_open_helpdesk_tickets()
         tickets = self.env[action["res_model"]].search(action["domain"])
         self.assertEqual(len(tickets), 2)

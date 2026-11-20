@@ -38,30 +38,10 @@ class ProjectProject(models.Model):
             record.ticket_count = counts.get(record.id, 0)
             record.todo_ticket_count = counts_todo.get(record.id, 0)
 
-    def _get_stat_buttons(self):
-        buttons = super()._get_stat_buttons()
-        if self.env.user.has_group("helpdesk_mgmt.group_helpdesk_user_own"):
-            buttons.append(
-                {
-                    "icon": "life-ring",
-                    "text": self.label_tickets,
-                    "number": self.ticket_count,
-                    "action_type": "object",
-                    "action": "action_open_helpdesk_tickets",
-                    "show": self.ticket_count > 0,
-                    "sequence": 4,
-                }
-            )
-        return buttons
-
     def action_open_helpdesk_tickets(self):
         self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id(
-            "helpdesk_mgmt_project.ticket_action_from_project"
+        return self.ticket_ids._get_records_action(
+            name=self.label_tickets,
+            view_mode="kanban,list,form,pivot,graph",
+            context={"default_project_id": self.id},
         )
-        action["name"] = self.label_tickets
-        action["domain"] = [("project_id", "=", self.id)]
-        action["context"] = {
-            "default_project_id": self.id,
-        }
-        return action
