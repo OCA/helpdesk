@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.helpdesk_mgmt.tests.common import TestHelpdeskTicketBase
@@ -28,6 +30,28 @@ class TestHelpdeskTicketProject(TestHelpdeskTicketBase):
         )
         cls.ticket2.write(
             {"project_id": cls.project1.id, "task_id": cls.task_project1.id}
+        )
+
+    def _create_task_with_ticket(self, closed=False):
+        """Create a task that has exactly one ticket (optionally closed)."""
+        task = self.env["project.task"].create(
+            {"name": "Single Ticket Task", "project_id": self.project1.id}
+        )
+        ticket = self.env["helpdesk.ticket"].create(
+            {
+                "name": "Single ticket",
+                "description": "Single ticket",
+                "project_id": self.project1.id,
+                "task_id": task.id,
+            }
+        )
+        if closed:
+            ticket.write({"stage_id": self.stage_closed.id})
+        return task, ticket
+
+    def _get_base_action(self):
+        return self.env["ir.actions.act_window"]._for_xml_id(
+            "helpdesk_mgmt.action_helpdesk_ticket_kanban_from_dashboard"
         )
 
     def test_helpdesk_ticket_project_task(self):
@@ -99,9 +123,7 @@ class TestHelpdeskTicketProject(TestHelpdeskTicketBase):
     def test_action_view_ticket(self):
         """Test action_view_ticket for correct domain and view modes"""
         action = self.task_project1.action_view_ticket()
-        self.assertEqual(
-            action["domain"], f"[('id','in',{self.task_project1.ticket_ids.ids})]"
-        )
+        self.assertEqual(action["domain"], [("task_id", "=", self.task_project1.id)])
         # If only one ticket, should open in form view
         single_ticket_task = self.env["project.task"].create(
             {"name": "Single Ticket Task", "project_id": self.project1.id}
@@ -109,6 +131,74 @@ class TestHelpdeskTicketProject(TestHelpdeskTicketBase):
         self.ticket.write({"task_id": single_ticket_task.id})
         action = single_ticket_task.action_view_ticket()
         self.assertEqual(action["res_id"], self.ticket.id)
+
+    def test_action_view_ticket_no_tickets(self):
+        """A task without tickets opens the list view, filtered on the task."""
+        task = self.env["project.task"].create(
+            {"name": "Task without tickets", "project_id": self.project1.id}
+        )
+        self.assertFalse(task.ticket_ids)
+        action = task.action_view_ticket()
+        self.assertEqual(action["domain"], [("task_id", "=", task.id)])
+        self.assertFalse(action.get("res_id"))
+        view_types = [view_type for _view_id, view_type in action["views"]]
+        self.assertEqual(view_types[0], "list")
+        self.assertEqual(view_types.count("list"), 1)
+        tree = self.env.ref("helpdesk_mgmt.ticket_view_tree", False)
+        self.assertEqual(action["views"][0], (tree and tree.id or False, "list"))
+
+    def test_action_view_ticket_multiple_tickets(self):
+        """A task with several tickets opens the list view first."""
+        self.assertEqual(self.task_project1.ticket_count, 2)
+        action = self.task_project1.action_view_ticket()
+        self.assertEqual(action["domain"], [("task_id", "=", self.task_project1.id)])
+        self.assertFalse(action.get("res_id"))
+        view_types = [view_type for _view_id, view_type in action["views"]]
+        self.assertEqual(view_types[0], "list")
+        self.assertEqual(view_types.count("list"), 1)
+
+    def test_action_view_ticket_single_open_ticket(self):
+        """A task with a single open ticket opens it directly in form view."""
+        task, ticket = self._create_task_with_ticket()
+        self.assertEqual(task.ticket_count, 1)
+        self.assertFalse(ticket.closed)
+        action = task.action_view_ticket()
+        self.assertEqual(action["domain"], [("task_id", "=", task.id)])
+        self.assertEqual(action["res_id"], ticket.id)
+        view_types = [view_type for _view_id, view_type in action["views"]]
+        self.assertEqual(view_types[0], "form")
+        self.assertEqual(view_types.count("form"), 1)
+        form = self.env.ref("helpdesk_mgmt.ticket_view_form", False)
+        self.assertEqual(action["views"][0], (form and form.id or False, "form"))
+
+    def test_action_view_ticket_single_closed_ticket(self):
+        """A task whose only ticket is closed keeps the default action views
+        (no direct jump to the form, no res_id)."""
+        task, ticket = self._create_task_with_ticket(closed=True)
+        self.assertEqual(task.ticket_count, 1)
+        self.assertTrue(ticket.closed)
+        action = task.action_view_ticket()
+        self.assertEqual(action["domain"], [("task_id", "=", task.id)])
+        self.assertFalse(action.get("res_id"))
+        self.assertEqual(action["views"], self._get_base_action()["views"])
+
+    def test_action_view_ticket_single_open_ticket_without_views(self):
+        """If the base action defines no ``views`` the form view is used alone."""
+
+        def _action_without_views(self_, full_xml_id):
+            return {
+                "type": "ir.actions.act_window",
+                "res_model": "helpdesk.ticket",
+            }
+
+        task, ticket = self._create_task_with_ticket()
+        act_window_class = type(self.env["ir.actions.act_window"])
+        with patch.object(act_window_class, "_for_xml_id", _action_without_views):
+            action = task.action_view_ticket()
+        form = self.env.ref("helpdesk_mgmt.ticket_view_form", False)
+        self.assertEqual(action["views"], [(form and form.id or False, "form")])
+        self.assertEqual(action["res_id"], ticket.id)
+        self.assertEqual(action["domain"], [("task_id", "=", task.id)])
 
     def test_project_update_buttons(self):
         """Test that the project update button is only visible to users with the
