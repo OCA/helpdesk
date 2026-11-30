@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nitrokey GmbH
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="helpdesk_mgmt.helpdesk_team_1" model="helpdesk.ticket.team">
+        <field
+            name="send_target_stage_id"
+            ref="helpdesk_mgmt.helpdesk_ticket_stage_awaiting"
+        />
+    </record>
+    <record id="helpdesk_mgmt.helpdesk_team_2" model="helpdesk.ticket.team">
+        <field
+            name="send_target_stage_id"
+            ref="helpdesk_mgmt.helpdesk_ticket_stage_awaiting"
+        />
+    </record>
+</odoo>
