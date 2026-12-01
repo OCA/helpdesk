@@ -1,0 +1,1 @@
+This module adds a configurable "Stage After Sending" to helpdesk teams. Tickets of such a team get a primary "Send & Change to <stage>" button in the chatter and in the full email composer, which sends the message and then moves the ticket to that stage. The regular Send button stays available as a secondary button.
