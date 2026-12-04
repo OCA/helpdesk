@@ -16,6 +16,7 @@ class HelpdeskTicket(models.Model):
         "mail.tracking.duration.mixin",
     ]
     _track_duration_field = "stage_id"
+    _primary_email = "partner_email"
 
     @api.depends("team_id")
     def _compute_stage_id(self):
@@ -65,6 +66,7 @@ class HelpdeskTicket(models.Model):
     number = fields.Char(string="Ticket number", default="/", readonly=True)
     name = fields.Char(string="Title", required=True)
     description = fields.Html(required=True, sanitize_style=True)
+    notes = fields.Html(string="Internal notes")
     user_id = fields.Many2one(
         comodel_name="res.users",
         string="Assigned user",
@@ -90,20 +92,28 @@ class HelpdeskTicket(models.Model):
         index=True,
         domain="['|',('team_ids', '=', team_id),('team_ids','=',False)]",
     )
-    partner_id = fields.Many2one(comodel_name="res.partner", string="Contact")
+    partner_id = fields.Many2one(
+        comodel_name="res.partner", string="Contact", check_company=True
+    )
     commercial_partner_id = fields.Many2one(
         string="Commercial Partner",
         store=True,
         related="partner_id.commercial_partner_id",
     )
-    partner_name = fields.Char()
-    partner_email = fields.Char(string="Email")
+    partner_name = fields.Char(
+        compute="_compute_partner_name", store=True, readonly=False
+    )
+    partner_email = fields.Char(
+        string="Email", compute="_compute_partner_email", store=True, readonly=False
+    )
     last_stage_update = fields.Datetime(default=fields.Datetime.now)
     assigned_date = fields.Datetime(copy=False)
     closed_date = fields.Datetime(copy=False)
     closed = fields.Boolean(related="stage_id.closed")
     unattended = fields.Boolean(related="stage_id.unattended", store=True)
-    tag_ids = fields.Many2many(comodel_name="helpdesk.ticket.tag", string="Tags")
+    tag_ids = fields.Many2many(
+        comodel_name="helpdesk.ticket.tag", string="Tags", ondelete="restrict"
+    )
     company_id = fields.Many2one(
         comodel_name="res.company",
         required=True,
@@ -236,6 +246,22 @@ class HelpdeskTicket(models.Model):
             self.partner_name = self.partner_id.name
             self.partner_email = self.partner_id.email
 
+    @api.depends("partner_id")
+    def _compute_partner_name(self):
+        for ticket in self:
+            if ticket.partner_id and ticket.partner_id.name:
+                ticket.partner_name = ticket.partner_id.name
+            else:
+                ticket.partner_name = ""
+
+    @api.depends("partner_id")
+    def _compute_partner_email(self):
+        for ticket in self:
+            if ticket.partner_id and ticket.partner_id.email:
+                ticket.partner_email = ticket.partner_id.email
+            else:
+                ticket.partner_email = ""
+
     # ---------------------------------------------------
     # CRUD
     # ---------------------------------------------------
@@ -250,6 +276,10 @@ class HelpdeskTicket(models.Model):
                 vals["number"] = self._prepare_ticket_number(vals)
             if vals.get("user_id") and not vals.get("assigned_date"):
                 vals["assigned_date"] = fields.Datetime.now()
+            if not vals.get("team_id") and vals.get("category_id"):
+                team_id = self._prepare_team_id(vals)
+                if team_id:
+                    vals["team_id"] = team_id
             if vals.get("team_id"):
                 team = self.env["helpdesk.ticket.team"].browse([vals["team_id"]])
                 if team.company_id:
@@ -288,6 +318,7 @@ class HelpdeskTicket(models.Model):
             if vals.get("stage_id"):
                 stage = self.env["helpdesk.ticket.stage"].browse([vals["stage_id"]])
                 vals["last_stage_update"] = now
+                vals["kanban_state"] = "normal"
                 if stage.closed:
                     vals["closed_date"] = now
             if vals.get("user_id"):
@@ -309,6 +340,11 @@ class HelpdeskTicket(models.Model):
         for item in self:
             item.access_url = f"/my/ticket/{item.id}"
         return res
+
+    def _prepare_team_id(self, values):
+        category = self.env["helpdesk.ticket.category"].browse(values["category_id"])
+        if category.default_team_id:
+            return category.default_team_id.id
 
     # ---------------------------------------------------
     # Mail gateway
@@ -343,19 +379,15 @@ class HelpdeskTicket(models.Model):
             "name": msg.get("subject") or self.env._("No Subject"),
             "number": "/",
             "description": msg.get("body"),
-            "partner_email": msg.get("from"),
             "partner_id": msg.get("author_id"),
         }
         defaults.update(custom_values)
-
-        # Write default values coming from msg
         ticket = super().message_new(msg, custom_values=defaults)
-
-        # Use mail gateway tools to search for partners to subscribe
-        email_list = tools.email_split(
-            (msg.get("to") or "") + "," + (msg.get("cc") or "")
-        )
-        partner_ids = [
+        # Use mail gateway tools to search for partners to subscribe.
+        # The customer is subscribed explicitly, since message_post no longer
+        # subscribes external authors.
+        email_list = tools.email_split(msg.get("cc") or "")
+        partner_ids = ticket.partner_id.ids + [
             p.id
             for p in self.env["mail.thread"]._mail_find_partner_from_emails(
                 email_list, records=ticket, force_create=False
@@ -363,7 +395,6 @@ class HelpdeskTicket(models.Model):
             if p
         ]
         ticket.message_subscribe(partner_ids)
-
         return ticket
 
     def message_update(self, msg, update_vals=None):

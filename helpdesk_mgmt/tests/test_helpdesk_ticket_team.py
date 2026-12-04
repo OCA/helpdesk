@@ -113,3 +113,30 @@ class TestHelpdeskTicketTeam(TestHelpdeskTicketBase):
         dashboard = self.env["helpdesk.ticket.team"]._retrieve_dashboard()
         self.assertEqual(dashboard[0]["value"], 0)
         self.assertEqual(dashboard[1]["value"], 1)
+
+    def test_helpdesk_ticket_team_from_category(self):
+        starting_ticket_amount = self.team_a.todo_ticket_count
+        category = self.env["helpdesk.ticket.category"].create({"name": "Category"})
+        self.env["helpdesk.ticket"].create(
+            {
+                "name": "Ticket 1",
+                "description": "Description",
+                "category_id": category.id,
+            }
+        )
+        self.assertEqual(
+            self.team_a.todo_ticket_count,
+            starting_ticket_amount,
+        )
+        category.default_team_id = self.team_a
+        self.env["helpdesk.ticket"].create(
+            {
+                "name": "Ticket 1",
+                "description": "Description",
+                "category_id": category.id,
+            }
+        )
+        self.assertEqual(
+            self.team_a.todo_ticket_count,
+            starting_ticket_amount + 1,
+        )

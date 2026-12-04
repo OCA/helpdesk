@@ -60,6 +60,7 @@
                         <field name="parent_id" />
                         <field name="child_id" widget="many2many_tags" readonly="1" />
                         <field name="show_in_portal" widget="boolean_toggle" />
+                        <field name="default_team_id" />
                         <field name="company_id" groups="base.group_multi_company" />
                         <field name="active" invisible="1" />
                     </group>
