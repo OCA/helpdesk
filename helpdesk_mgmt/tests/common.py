@@ -6,6 +6,8 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestHelpdeskTicketBase(BaseCommon):
+    _test_user_groups = ("helpdesk_mgmt.group_helpdesk_user",)
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -25,6 +27,11 @@ class TestHelpdeskTicketBase(BaseCommon):
             cls.env,
             login="helpdesk_mgmt-user",
             groups="helpdesk_mgmt.group_helpdesk_user",
+        )
+        cls.manager = new_test_user(
+            cls.env,
+            login="helpdesk_mgmt-manager",
+            groups="helpdesk_mgmt.group_helpdesk_manager",
         )
         cls.stage_closed = cls.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_done")
         cls.team_a = helpdesk_ticket_team.create(

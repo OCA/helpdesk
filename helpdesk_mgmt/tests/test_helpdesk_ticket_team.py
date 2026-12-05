@@ -116,7 +116,11 @@ class TestHelpdeskTicketTeam(TestHelpdeskTicketBase):
 
     def test_helpdesk_ticket_team_from_category(self):
         starting_ticket_amount = self.team_a.todo_ticket_count
-        category = self.env["helpdesk.ticket.category"].create({"name": "Category"})
+        category = (
+            self.env["helpdesk.ticket.category"]
+            .with_user(self.manager)
+            .create({"name": "Category"})
+        )
         self.env["helpdesk.ticket"].create(
             {
                 "name": "Ticket 1",
