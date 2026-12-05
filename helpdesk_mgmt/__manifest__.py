@@ -2,8 +2,7 @@
 
 {
     "name": "Helpdesk Management",
-    "summary": """
-        Helpdesk""",
+    "summary": "Helpdesk",
     "version": "19.0.1.5.2",
     "license": "AGPL-3",
     "category": "After-Sales",
