@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 
 import werkzeug
 
-import odoo.http as http
+from odoo import http
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
 from odoo.tools import plaintext2html
