@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
     "name": "Helpdesk Ticket Open Tab",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Helpdesk",
     "website": "https://github.com/OCA/helpdesk",
     "author": "Antoni Marroig, APSL-Nagarro, Odoo Community Association (OCA)",
@@ -12,8 +12,13 @@
     "installable": True,
     "depends": [
         "helpdesk_mgmt",
-        "web_widget_open_tab",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "helpdesk_ticket_open_tab/static/src/fields/open_tab/open_tab.esm.js",
+            "helpdesk_ticket_open_tab/static/src/fields/open_tab/open_tab.xml",
+        ],
+    },
     "data": [
         "views/helpdesk_ticket_views.xml",
     ],

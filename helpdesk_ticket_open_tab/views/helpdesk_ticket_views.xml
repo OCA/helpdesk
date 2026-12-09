@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_ticket_kanban" />
         <field name="arch" type="xml">
             <xpath expr="//t[@t-name='card']/footer/div" position="inside">
-                <field name="id" widget="open_tab" />
+                <field name="id" widget="helpdesk_ticket_open_tab" />
             </xpath>
         </field>
     </record>
