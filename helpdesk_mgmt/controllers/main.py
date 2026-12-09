@@ -125,7 +125,14 @@ class HelpdeskTicketController(http.Controller):
         vals["stage_id"] = team._get_applicable_stages()[:1].id
         return vals
 
-    @http.route("/submitted/ticket", type="http", auth="user", website=True, csrf=True)
+    @http.route(
+        "/submitted/ticket",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+        csrf=True,
+    )
     def submit_ticket(self, **kw):
         vals = self._prepare_submit_ticket_vals(**kw)
         new_ticket = request.env["helpdesk.ticket"].sudo().create(vals)
