@@ -31,8 +31,6 @@ Integrator at Agrolait"""
 
 
 class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
-    """ """
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -54,15 +52,15 @@ class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
             email_from=email_from,
             msg_id="168242744424.20.2028152230359369389@dd607af32153",
         )
-        res_id = MailThread.with_context(**additional_context).message_process(
+        ticket = MailThread.with_context(**additional_context).message_process(
             model="helpdesk.ticket",
             message=message,
             save_original=False,
             strip_attachments=True,
         )
-        ticket_number = self.env["helpdesk.ticket"].browse(res_id).number
+        ticket_number = ticket.number
         self.assertEqual(ticket_number[:2], "HT")
-        self.assertGreater(res_id, 0)
+        self.assertTrue(ticket.exists())
 
     def test_message_process(self):
         # keep a list of existing tickets
@@ -78,7 +76,7 @@ class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
     @mute_logger("odoo.models.unlink")
     def test_message_process_missing_channel(self):
         # delete default e-mail channel
-        self.channel_email.unlink()
+        self.channel_email.with_user(self.manager).unlink()
         # keep a list of existing tickets
         ticket_ids = self.env["helpdesk.ticket"].search([])
         self._dummy_fetchmail_process()
@@ -103,11 +101,15 @@ class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
 
     def test_message_process_known_sender(self):
         email_from = "known-sender@example.com"
-        partner = self.env["res.partner"].create(
-            {"name": "Known Sender", "email": email_from}
+        partner = (
+            self.env["res.partner"]
+            .sudo()
+            .create({"name": "Known Sender", "email": email_from})
         )
         cc = "cc@example.com"
-        cc_partner = self.env["res.partner"].create({"name": "CC Partner", "email": cc})
+        cc_partner = (
+            self.env["res.partner"].sudo().create({"name": "CC Partner", "email": cc})
+        )
         # keep a list of existing tickets
         ticket_ids = self.env["helpdesk.ticket"].search([])
         self._dummy_fetchmail_process(email_from=email_from, cc=cc)

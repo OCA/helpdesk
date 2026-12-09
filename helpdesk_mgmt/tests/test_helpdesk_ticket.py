@@ -21,7 +21,7 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             }
         )
         self.assertEqual(ticket_a.company_id, self.company)
-        self.team_b.company_id = False
+        self.team_b.with_user(self.manager).company_id = False
         ticket_b = self.env["helpdesk.ticket"].create(
             {
                 "name": "Test ticket b",
@@ -32,9 +32,11 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         self.assertEqual(ticket_b.company_id, self.company)
 
     def test_helpdesk_ticket_team_company_extra(self):
-        company = self.env["res.company"].create({"name": "Test company"})
-        team = self.env["helpdesk.ticket.team"].create(
-            {"name": "Test team", "company_id": False}
+        company = self.env["res.company"].sudo().create({"name": "Test company"})
+        team = (
+            self.env["helpdesk.ticket.team"]
+            .with_user(self.manager)
+            .create({"name": "Test team", "company_id": False})
         )
         ticket = (
             self.env["helpdesk.ticket"]
@@ -114,7 +116,7 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         Partner = self.env["res.partner"]
         Ticket = self.env["helpdesk.ticket"]
 
-        newPartner = Partner.create(
+        newPartner = Partner.sudo().create(
             {
                 "name": "Jill",
                 "email": "jill@example.com",
@@ -133,28 +135,24 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             "body": "This the body",
             "date": "2021-10-10",
         }
-        try:
-            t = Ticket.message_new(msg_dict)
-        except Exception as error:
-            self.fail(f"{type(error)}: {error}")
+        t = Ticket.message_new(msg_dict)
         self.assertEqual(t.name, title, "The ticket should have the correct title.")
 
         title = "New title"
         update_vals = {"name": title}
-        try:
-            t.message_update(msg_dict, update_vals)
-        except Exception as error:
-            self.fail(f"{type(error)}: {error}")
+        t.message_update(msg_dict, update_vals)
         self.assertEqual(
             t.name, title, "The ticket should have the correct (new) title."
         )
 
     def test_ticket_with_team_stage(self):
-        self.new_stage.team_ids = [(6, 0, [self.team_a.id, self.team_b.id])]
+        self.new_stage.with_user(self.manager).team_ids = [
+            (6, 0, [self.team_a.id, self.team_b.id])
+        ]
         in_progress_stage = self.env.ref(
             "helpdesk_mgmt.helpdesk_ticket_stage_in_progress"
         )
-        in_progress_stage.team_ids = [(6, 0, [self.team_b.id])]
+        in_progress_stage.with_user(self.manager).team_ids = [(6, 0, [self.team_b.id])]
         new_ticket = self.env["helpdesk.ticket"].create(
             {
                 "name": "New Ticket",
@@ -165,10 +163,10 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             }
         )
         self.assertEqual(new_ticket.stage_id, self.new_stage)
-        self.new_stage.team_ids = [(6, 0, [self.team_a.id])]
+        self.new_stage.with_user(self.manager).team_ids = [(6, 0, [self.team_a.id])]
         new_ticket.team_id = self.team_b
         self.assertEqual(new_ticket.stage_id, in_progress_stage)
-        self.new_stage.team_ids = False
+        self.new_stage.with_user(self.manager).team_ids = False
         new_ticket.team_id = False
         self.assertEqual(new_ticket.stage_id, self.new_stage)
 
@@ -203,7 +201,11 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         # the team should remain unchanged
         new_ticket.user_id = self.user
         self.assertEqual(new_ticket.team_id, self.team_a)
-        new_team = self.env["helpdesk.ticket.team"].create({"name": "New Team"})
+        new_team = (
+            self.env["helpdesk.ticket.team"]
+            .with_user(self.manager)
+            .create({"name": "New Team"})
+        )
         # Change the team to another one where the user is not assigned.
         # The user should be removed from the ticket.
         # Use sudo to avoid access rights issues,
@@ -213,7 +215,7 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             self.assertFalse(new_ticket_form.user_id)
 
     def test_ticket_auto_assign(self):
-        self.company.helpdesk_mgmt_ticket_auto_assign = True
+        self.company.sudo().helpdesk_mgmt_ticket_auto_assign = True
         ticket_a = (
             self.env["helpdesk.ticket"]
             .with_user(self.user_own)
@@ -225,7 +227,7 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             )
         )
         self.assertEqual(ticket_a.user_id, self.user_own)
-        self.company.helpdesk_mgmt_ticket_auto_assign = False
+        self.company.sudo().helpdesk_mgmt_ticket_auto_assign = False
         ticket_b = (
             self.env["helpdesk.ticket"]
             .with_user(self.user_team)
@@ -239,8 +241,8 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         self.assertFalse(ticket_b.user_id)
 
     def test_helpdesk_ticket_duplicates(self):
-        self.env.company.helpdesk_mgmt_duplicate_tracking = True
-        self.env.company.helpdesk_mgmt_duplicate_ticket_stage_id = self.env.ref(
+        self.env.company.sudo().helpdesk_mgmt_duplicate_tracking = True
+        self.env.company.sudo().helpdesk_mgmt_duplicate_ticket_stage_id = self.env.ref(
             "helpdesk_mgmt.helpdesk_ticket_stage_rejected"
         )
         wizard_action = self.ticket.action_open_duplicate_wizard()
@@ -273,8 +275,8 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         # Arrange
         template = self.env.ref("helpdesk_mgmt.changed_stage_template")
         stage = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_in_progress")
-        stage.mail_template_id = template
-        customer_id = self.env["res.partner"].name_create("Test Customer")[0]
+        stage.with_user(self.manager).mail_template_id = template
+        customer_id = self.env["res.partner"].sudo().name_create("Test Customer")[0]
         no_contact_ticket = self.ticket.with_context(
             mail_notrack=False,
             tracking_disable=False,
@@ -285,7 +287,7 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         )
         tickets = no_contact_ticket | partner_id_ticket | partner_name_ticket
         # Act
-        with RecordCapturer(self.env["mail.mail"], []) as capture_emails:
+        with RecordCapturer(self.env["mail.mail"].sudo(), []) as capture_emails:
             tickets.stage_id = stage
             # Emails are sent in a precommit hook,
             # that in tests is usually not executed
@@ -306,14 +308,16 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             self.assertIn(expected_greeting, greeting_email.body_html)
 
     def _get_ticket_mails(self, ticket):
-        return self.env["mail.mail"].search(
-            [("model", "=", "helpdesk.ticket"), ("res_id", "=", ticket.id)]
+        return (
+            self.env["mail.mail"]
+            .sudo()
+            .search([("model", "=", "helpdesk.ticket"), ("res_id", "=", ticket.id)])
         )
 
     def test_create_ticket_with_mail_template(self):
         new_stage = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_new")
-        new_stage.team_ids = [(6, 0, [self.team_a.id])]
-        new_stage.mail_template_id = self.env.ref(
+        new_stage.with_user(self.manager).team_ids = [(6, 0, [self.team_a.id])]
+        new_stage.with_user(self.manager).mail_template_id = self.env.ref(
             "helpdesk_mgmt.closed_ticket_template"
         )
         ticket = (
@@ -334,20 +338,24 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         self.assertIn("closed", ticket_good_reception.subject)
 
     def test_create_ticket_from_alias_mail(self):
-        server = self.env["fetchmail.server"].create(
-            {
-                "name": "Demo server",
-                "server_type": "pop",
-                "server": "pop3.example.com",
-            }
+        server = (
+            self.env["fetchmail.server"]
+            .sudo()
+            .create(
+                {
+                    "name": "Demo server",
+                    "server_type": "pop",
+                    "server": "pop3.example.com",
+                }
+            )
         )
         new_stage = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_new")
-        new_stage.team_ids = [(6, 0, [self.team_a.id])]
-        new_stage.mail_template_id = self.env.ref(
+        new_stage.with_user(self.manager).team_ids = [(6, 0, [self.team_a.id])]
+        new_stage.with_user(self.manager).mail_template_id = self.env.ref(
             "helpdesk_mgmt.closed_ticket_template"
         )
         email = "from@me.com"
-        ticket_id = (
+        ticket = (
             self.env["mail.thread"]
             .with_context(
                 default_fetchmail_server_id=server.id,
@@ -367,7 +375,6 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             )
         )
         self.env.cr.flush()
-        ticket = self.env["helpdesk.ticket"].browse(ticket_id)
         self.assertEqual(ticket.stage_id, new_stage)
         ticket_good_reception = self._get_ticket_mails(ticket)
         self.assertEqual(len(ticket_good_reception), 1)
