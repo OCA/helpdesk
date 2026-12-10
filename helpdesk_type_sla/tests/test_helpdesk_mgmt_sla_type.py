@@ -5,6 +5,7 @@ from datetime import timedelta
 from freezegun import freeze_time
 
 from odoo import Command, fields
+from odoo.exceptions import AccessError
 
 from odoo.addons.helpdesk_mgmt_sla.tests.common import CommonHelpdeskMgmtSla
 
@@ -126,3 +127,59 @@ class TestHelpDeskRule(CommonHelpdeskMgmtSla):
             [self.sla in ticket.sla_ids for ticket in tickets],
             [True, False, False, False],
         )
+
+    def test_normal_user_refreshes_obsolete_type_sla(self):
+        self.sla.type_ids = [Command.set(self.type1.ids)]
+        ticket = self.get_ticket(
+            self.team1, {"type_id": self.type1.id, "user_id": self.user_sla.id}
+        )
+        assignment = ticket.ticket_sla_ids
+        self.assertTrue(assignment)
+        with self.assertRaises(AccessError):
+            assignment.with_user(self.user_sla).unlink()
+        ticket.with_user(self.user_sla).write({"type_id": self.type2.id})
+        ticket.with_user(self.user_sla).refresh_sla()
+        self.assertFalse(ticket.ticket_sla_ids)
+
+    def test_refresh_cannot_change_another_users_ticket(self):
+        self.sla.type_ids = [Command.set(self.type1.ids)]
+        ticket = self.get_ticket(
+            self.team1, {"type_id": self.type1.id, "user_id": self.env.user.id}
+        )
+        assignment = ticket.ticket_sla_ids
+        self.assertTrue(assignment)
+        self.sla.type_ids = [Command.set(self.type2.ids)]
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            ticket.with_user(self.user_sla).refresh_sla()
+        self.assertEqual(ticket.ticket_sla_ids, assignment)
+        self.assertTrue(assignment.exists())
+
+    def test_type_sla_uses_ticket_company_with_two_companies_active(self):
+        company = self.env.company
+        other_company = self.env["res.company"].create({"name": "Other SLA company"})
+        self.user_sla.company_ids = [Command.link(other_company.id)]
+        self.sla.write(
+            {"company_id": company.id, "type_ids": [Command.set(self.type1.ids)]}
+        )
+        global_sla = self.sla.copy({"name": "Global SLA", "company_id": False})
+        foreign_sla = self.sla.copy(
+            {"name": "Other company SLA", "company_id": other_company.id}
+        )
+        ticket = (
+            self.env["helpdesk.ticket"]
+            .with_user(self.user_sla)
+            .with_context(allowed_company_ids=[company.id, other_company.id])
+            .create(
+                {
+                    "name": "Company-specific type SLA",
+                    "description": "Multi-company SLA regression",
+                    "company_id": company.id,
+                    "team_id": self.team1.id,
+                    "type_id": self.type1.id,
+                    "user_id": self.user_sla.id,
+                }
+            )
+        )
+        self.assertIn(self.sla, ticket.sla_ids)
+        self.assertIn(global_sla, ticket.sla_ids)
+        self.assertNotIn(foreign_sla, ticket.sla_ids)

@@ -10,6 +10,7 @@ class HelpdeskTicket(models.Model):
 
     def _get_sla_ticket_domain(self):
         domain = super()._get_sla_ticket_domain()
+        domain += Domain("company_id", "in", [False, self.company_id.id])
         if self.type_id:
             domain += Domain.OR(
                 (
@@ -20,3 +21,12 @@ class HelpdeskTicket(models.Model):
         else:
             domain += Domain("type_ids", "=", False)
         return domain
+
+    def refresh_sla(self):
+        self.ensure_one()
+        self.check_access("write")
+        slas = self._get_sla()
+        obsolete = self.ticket_sla_ids.filtered(lambda line: line.sla_id not in slas)
+        # Only remove obsolete derived assignments on a ticket the user can edit.
+        obsolete.sudo().unlink()
+        return super().refresh_sla()
