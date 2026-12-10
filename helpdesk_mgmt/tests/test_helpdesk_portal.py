@@ -96,6 +96,17 @@ class TestHelpdeskPortal(TestHelpdeskPortalBase):
             tickets.mapped("description"),
         )
 
+    def test_new_ticket_tour(self):
+        self.company.helpdesk_mgmt_portal_select_category = True
+        self.start_tour("/my", "helpdesk_mgmt_new_ticket_tour", login="portal")
+        ticket = self.env["helpdesk.ticket"].search(
+            [("name", "=", "Ticket from the tour")]
+        )
+        self.assertEqual(ticket.partner_id, self.partner_portal)
+        self.assertEqual(ticket.category_id, self.portal_category)
+        self.assertEqual(ticket.attachment_ids.mapped("name"), ["tour.txt"])
+        self.assertEqual(ticket.attachment_ids.raw.content, b"tour attachment")
+
     def test_ticket_list(self):
         """List tickets in portal mode, ensure it contains our test ticket."""
         self.authenticate("portal", "portal")
