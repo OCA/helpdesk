@@ -1,10 +1,17 @@
 # Copyright 2024 APSL-Nagarro - Miquel Alzanillas
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from odoo.addons.base.tests.common import BaseCommon
 
 
+def _days_ago(days):
+    # Odoo Datetime fields require naive datetimes.
+    return datetime.now(UTC).replace(tzinfo=None) - timedelta(days=days)
+
+
 class TestHelpdeskTicketAutoclose(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(self):
         super().setUpClass()
@@ -39,7 +46,7 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
                 "stage_id": self.stage_warning.id,
                 "category_id": self.type_warning.id,
                 "description": "Please help me",
-                "last_stage_update": datetime.today() - timedelta(days=7),
+                "last_stage_update": _days_ago(7),
             }
         )
 
@@ -64,13 +71,13 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
                 "stage_id": self.stage_warning.id,
                 "category_id": self.type_warning.id,
                 "description": "Please help me 2",
-                "last_stage_update": datetime.today() - timedelta(days=7),
+                "last_stage_update": _days_ago(7),
             }
         )
 
     def test_warning_email_sent(self):
         """Test that a warning email is sent after the warning day limit is reached."""
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=7)})
+        self.ticket.write({"last_stage_update": _days_ago(7)})
         result = self.team.close_team_inactive_tickets()
         sent_mails = self.env["mail.mail"].search(
             [("id", "in", result["warning_email_ids"])]
@@ -103,7 +110,7 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
         self.stage_closing.closed = True
         self.team.write({"ticket_stage_ids": [(4, self.stage_closing.id)]})
         self.ticket.write({"stage_id": self.stage_closing.id})
-        old_date = datetime.today() - timedelta(days=30)
+        old_date = _days_ago(30)
         self.ticket.write({"last_stage_update": old_date, "closed_date": old_date})
         messages = self.ticket.message_ids
         result = self.team.close_team_inactive_tickets()
@@ -116,13 +123,13 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
         self.stage_closing.closed = True
         self.team.write({"ticket_stage_ids": [(4, self.stage_closing.id)]})
         self.ticket.write({"stage_id": self.stage_closing.id})
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=7)})
+        self.ticket.write({"last_stage_update": _days_ago(7)})
         result = self.team.close_team_inactive_tickets()
         self.assertFalse(result["warning_email_ids"])
 
     def test_ticket_closing_after_closing_day_limit(self):
         """Test that a ticket is closed after the closing day limit is reached."""
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=15)})
+        self.ticket.write({"last_stage_update": _days_ago(15)})
         self.team.close_team_inactive_tickets()
         self.assertEqual(
             self.ticket.stage_id,
@@ -132,7 +139,7 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
 
     def test_closing_email_sent(self):
         """Test that a closing email is sent when the ticket is closed automatically."""
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=15)})
+        self.ticket.write({"last_stage_update": _days_ago(15)})
         result = self.team.close_team_inactive_tickets()
         sent_mails = self.env["mail.mail"].search(
             [("id", "in", result["closing_email_ids"])]
@@ -142,7 +149,7 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
     def test_remaining_days_in_context(self):
         """Test that the correct remaining days are
         set in the context for the warning email."""
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=7)})
+        self.ticket.write({"last_stage_update": _days_ago(7)})
         result = self.team.close_team_inactive_tickets()
         sent_mail = self.env["mail.mail"].search(
             [("id", "in", result["warning_email_ids"])], limit=1
@@ -157,7 +164,7 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
     def test_warning_phase_disabled_when_days_zero(self):
         """Test that no warning email is sent when the warning day limit is 0."""
         self.team.write({"inactive_tickets_day_limit_warning": 0})
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=7)})
+        self.ticket.write({"last_stage_update": _days_ago(7)})
         result = self.team.close_team_inactive_tickets()
         self.assertFalse(
             result["warning_email_ids"],
@@ -173,7 +180,7 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
         """Test that the ticket is closed but no closing email is sent
         when the closing email template is not set."""
         self.team.write({"close_inactive_mail_template_id": False})
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=15)})
+        self.ticket.write({"last_stage_update": _days_ago(15)})
         result = self.team.close_team_inactive_tickets()
         self.assertEqual(
             self.ticket.stage_id,
@@ -195,10 +202,10 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
                 "team_id": self.team.id,
                 "stage_id": self.stage_warning.id,
                 "description": "Please help me",
-                "last_stage_update": datetime.today() - timedelta(days=15),
+                "last_stage_update": _days_ago(15),
             }
         )
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=15)})
+        self.ticket.write({"last_stage_update": _days_ago(15)})
         self.team.close_team_inactive_tickets()
         self.assertEqual(
             self.ticket.stage_id,
@@ -214,8 +221,8 @@ class TestHelpdeskTicketAutoclose(BaseCommon):
 
     def test_multiple_teams_processed_by_cron(self):
         """Test that the cron processes all active teams in a single execution."""
-        self.ticket.write({"last_stage_update": datetime.today() - timedelta(days=15)})
-        self.ticket2.write({"last_stage_update": datetime.today() - timedelta(days=15)})
+        self.ticket.write({"last_stage_update": _days_ago(15)})
+        self.ticket2.write({"last_stage_update": _days_ago(15)})
         result = self.env["helpdesk.ticket.team"].close_team_inactive_tickets()
 
         # Assert BOTH tickets were successfully updated to the closing stage
