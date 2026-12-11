@@ -1,0 +1,4 @@
+# helpdesk_mgmt and mgmtsystem are on the 20.0 branches.
+odoo-addon-mgmtsystem_action @ git+https://github.com/OCA/management-system@refs/pull/876/head#subdirectory=mgmtsystem_action
+odoo-addon-document_page_procedure @ git+https://github.com/OCA/management-system@refs/pull/878/head#subdirectory=document_page_procedure
+odoo-addon-mgmtsystem_nonconformity @ git+https://github.com/OCA/management-system@refs/pull/879/head#subdirectory=mgmtsystem_nonconformity
