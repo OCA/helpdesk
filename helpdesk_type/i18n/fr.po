@@ -181,8 +181,4 @@ msgstr ""
 msgid "Type"
 msgstr "Type"
 
-#~ msgid "Document issue"
-#~ msgstr "Problème de document"
 
-#~ msgid "Last Modified on"
-#~ msgstr "Dernière modification le"

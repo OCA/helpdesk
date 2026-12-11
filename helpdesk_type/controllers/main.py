@@ -6,31 +6,35 @@ from odoo.addons.helpdesk_mgmt.controllers.main import HelpdeskTicketController
 
 class HelpdeskTicketControllerTypes(HelpdeskTicketController):
     def _get_types(self):
+        company = request.env.company
+        type_model = http.request.env["helpdesk.ticket.type"]
         return (
-            http.request.env["helpdesk.ticket.type"]
-            .with_company(request.env.company.id)
-            .search([("active", "=", True), ("show_in_portal", "=", True)])
-            if http.request.env.user.company_id.helpdesk_mgmt_portal_type
-            else False
+            type_model.with_company(company).search(
+                [("active", "=", True), ("show_in_portal", "=", True)]
+            )
+            if company.helpdesk_mgmt_portal_type
+            else type_model
         )
 
-    @http.route("/new/ticket", type="http", auth="user", website=True)
-    def create_new_ticket(self, **kw):
+    def _get_create_new_ticket_values(self, **kw):
         company = request.env.company
-        response = super().create_new_ticket(**kw)
-        response.qcontext["types"] = self._get_types()
-        response.qcontext["ticket_type_id_required"] = (
+        values = super()._get_create_new_ticket_values(**kw)
+        values["types"] = self._get_types()
+        values["ticket_type_id_required"] = (
             company.helpdesk_mgmt_portal_type_id_required
         )
-        return response
+        return values
 
     def _prepare_submit_ticket_vals(self, **kw):
         vals = super()._prepare_submit_ticket_vals(**kw)
         type_id = kw.get("type")
-        if not type_id:
+        if not type_id or not request.env.company.helpdesk_mgmt_portal_type:
             return vals
-        ticket_type = http.request.env["helpdesk.ticket.type"].search(
-            [("id", "=", int(type_id)), ("show_in_portal", "=", True)]
-        )
-        vals["type_id"] = ticket_type.id
+        try:
+            type_id = int(type_id)
+        except (TypeError, ValueError):
+            return vals
+        ticket_type = self._get_types().filtered(lambda t: t.id == type_id)
+        if ticket_type:
+            vals["type_id"] = ticket_type.id
         return vals

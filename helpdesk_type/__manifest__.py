@@ -4,14 +4,14 @@
 
 {
     "name": "Helpdesk Ticket Type",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "summary": "Add a type to your tickets",
     "author": "Konos, Open Source Integrators, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/helpdesk",
     "depends": ["helpdesk_mgmt"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/helpdesk_ticket_type.xml",
         "views/helpdesk_ticket_team.xml",
         "views/helpdesk_ticket.xml",

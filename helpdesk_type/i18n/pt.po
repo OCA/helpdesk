@@ -179,8 +179,4 @@ msgstr ""
 msgid "Type"
 msgstr "Tipo"
 
-#~ msgid "Types"
-#~ msgstr "Tipos"
 
-#~ msgid "Last Modified on"
-#~ msgstr "Última Modificação em"
