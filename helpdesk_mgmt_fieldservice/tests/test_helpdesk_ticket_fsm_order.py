@@ -128,7 +128,7 @@ class TestHelpdeskTicketFSMOrder(BaseCommon):
         # checking action_complete on fsm.order with ticket
         resolution = "High resolution"
         for idx, order in enumerate(fsm_orders[:-1]):
-            order.resolution = resolution + f" {str(idx + 1)}"
+            order.resolution = resolution + f" {idx + 1!s}"
             order.action_complete()
         self.assertRecordValues(
             fsm_orders[:-1],
