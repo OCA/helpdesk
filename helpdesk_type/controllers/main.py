@@ -1,4 +1,4 @@
-import odoo.http as http
+from odoo import http
 from odoo.http import request
 
 from odoo.addons.helpdesk_mgmt.controllers.main import HelpdeskTicketController
