@@ -63,7 +63,8 @@
                     string="Start work"
                     tabindex="-1"
                     type="object"
-                    icon="fa-play-circle text-success"
+                    icon="play_circle"
+                    icon_class="oi-filled text-success"
                     invisible="show_time_control != 'start'"
                     class="oe_stat_button"
                     groups="hr_timesheet.group_hr_timesheet_user"
@@ -74,7 +75,8 @@
                     string="Stop work"
                     tabindex="-1"
                     type="object"
-                    icon="fa-stop-circle text-warning"
+                    icon="stop_circle"
+                    icon_class="oi-filled text-warning"
                     invisible="show_time_control != 'stop'"
                     class="oe_stat_button"
                     groups="hr_timesheet.group_hr_timesheet_user"
@@ -94,7 +96,8 @@
                     title="Start work"
                     string="Start work"
                     type="object"
-                    icon="fa-play-circle text-success"
+                    icon="play_circle"
+                    icon_class="oi-filled text-success"
                     invisible="show_time_control != 'start'"
                     class="oe_stat_button"
                     groups="hr_timesheet.group_hr_timesheet_user"
@@ -104,7 +107,8 @@
                     title="End work"
                     string="Stop work"
                     type="object"
-                    icon="fa-stop-circle text-warning"
+                    icon="stop_circle"
+                    icon_class="oi-filled text-warning"
                     invisible="show_time_control != 'stop'"
                     class="oe_stat_button"
                     groups="hr_timesheet.group_hr_timesheet_user"
@@ -152,7 +156,8 @@
                                 string="Resume work"
                                 tabindex="-1"
                                 type="object"
-                                icon="fa-play-circle text-success"
+                                icon="play_circle"
+                                icon_class="oi-filled text-success"
                                 invisible="show_time_control != 'resume'"
                                 class="oe_stat_button"
                             />
@@ -162,7 +167,8 @@
                                 string="Stop work"
                                 tabindex="-1"
                                 type="object"
-                                icon="fa-stop-circle text-warning"
+                                icon="stop_circle"
+                                icon_class="oi-filled text-warning"
                                 invisible="show_time_control != 'stop'"
                                 class="oe_stat_button"
                             />
@@ -176,7 +182,8 @@
                                     string="Resume work"
                                     tabindex="-1"
                                     type="object"
-                                    icon="fa-play-circle text-success"
+                                    icon="play_circle"
+                                    icon_class="oi-filled text-success"
                                     invisible="show_time_control != 'resume'"
                                     class="oe_stat_button"
                                     context="{'show_created_timer': True}"
@@ -187,7 +194,8 @@
                                     string="Stop work"
                                     tabindex="-1"
                                     type="object"
-                                    icon="fa-stop-circle text-warning"
+                                    icon="stop_circle"
+                                    icon_class="oi-filled text-warning"
                                     invisible="show_time_control != 'stop'"
                                     class="oe_stat_button"
                                 />
@@ -235,7 +243,10 @@
                 >
                     <div>
                         <span class="o_label">
-                            <i class="fa fa-lg fa-play-circle text-success" />
+                            <i
+                            class="oi oi-filled oi-medium text-success"
+                            data-icon="play_circle"
+                        />
                             Start work
                         </span>
                     </div>
@@ -252,7 +263,10 @@
                 >
                     <div>
                         <span class="o_label">
-                            <i class="fa fa-lg fa-stop-circle text-warning" />
+                            <i
+                            class="oi oi-filled oi-medium text-warning"
+                            data-icon="stop_circle"
+                        />
                             Stop work
                         </span>
                     </div>

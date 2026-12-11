@@ -237,7 +237,3 @@ msgstr ""
 msgid "With ticket"
 msgstr ""
 
-#~ msgid "Change the Default Project will not have retroactive effects."
-#~ msgstr ""
-#~ "Az alapértelmezett projekt megváltoztatása nem módosítja visszamenőleg a "
-#~ "bejegyzéseket."

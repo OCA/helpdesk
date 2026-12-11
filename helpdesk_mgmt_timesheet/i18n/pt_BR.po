@@ -249,14 +249,4 @@ msgstr "Com atividade hoje"
 msgid "With ticket"
 msgstr "Com chamado"
 
-#~ msgid "Change the Default Project will not have retroactive effects."
-#~ msgstr "Alterar o Projeto Padrão não terá efeitos retroativos."
 
-#~ msgid "Display Name"
-#~ msgstr "Nome exibido"
-
-#~ msgid "ID"
-#~ msgstr "ID"
-
-#~ msgid "Last Modified on"
-#~ msgstr "Ultima Modificação em"
