@@ -180,21 +180,4 @@ msgstr ""
 msgid "Type"
 msgstr "Tipo"
 
-#~ msgid "Document issue"
-#~ msgstr "Emissione documento"
 
-#~ msgid ""
-#~ "Controls if the types are visible on the portal and if they are required."
-#~ msgstr "Controlla se i tipi sono visibili nel portale e se sono richiesti."
-
-#~ msgid "Display"
-#~ msgstr "Schermo"
-
-#~ msgid "Required"
-#~ msgstr "Richiesto"
-
-#~ msgid "Types"
-#~ msgstr "Tipi"
-
-#~ msgid "Last Modified on"
-#~ msgstr "Ultima modifica il"

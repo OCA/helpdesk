@@ -179,20 +179,4 @@ msgstr ""
 msgid "Type"
 msgstr "Tür"
 
-#~ msgid "Document issue"
-#~ msgstr "Belge Sorunu"
 
-#~ msgid ""
-#~ "Controls if the types are visible on the portal and if they are required."
-#~ msgstr ""
-#~ "Türlerin portalda görünür olup olmadığını ve gerekli olup olmadığını "
-#~ "kontrol eder."
-
-#~ msgid "Display"
-#~ msgstr "Göster"
-
-#~ msgid "Required"
-#~ msgstr "Zorunlu"
-
-#~ msgid "Types"
-#~ msgstr "Türler"
