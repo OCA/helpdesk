@@ -1,0 +1,3 @@
+odoo-addon-helpdesk_mgmt @ git+https://github.com/OCA/helpdesk@refs/pull/1132/head#subdirectory=helpdesk_mgmt
+odoo-addon-helpdesk_mgmt_project @ git+https://github.com/OCA/helpdesk@refs/pull/1161/head#subdirectory=helpdesk_mgmt_project
+odoo-addon-helpdesk_mgmt_sale @ git+https://github.com/OCA/helpdesk@refs/pull/1163/head#subdirectory=helpdesk_mgmt_sale
