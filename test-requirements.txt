@@ -1,0 +1,5 @@
+odoo-addon-helpdesk_mgmt @ git+https://github.com/OCA/helpdesk@refs/pull/1132/head#subdirectory=helpdesk_mgmt
+odoo-addon-mgmtsystem @ git+https://github.com/OCA/management-system@refs/pull/875/head#subdirectory=mgmtsystem
+odoo-addon-mgmtsystem_action @ git+https://github.com/OCA/management-system@refs/pull/876/head#subdirectory=mgmtsystem_action
+odoo-addon-document_page_procedure @ git+https://github.com/OCA/management-system@refs/pull/878/head#subdirectory=document_page_procedure
+odoo-addon-mgmtsystem_nonconformity @ git+https://github.com/OCA/management-system@refs/pull/879/head#subdirectory=mgmtsystem_nonconformity
