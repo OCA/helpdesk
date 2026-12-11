@@ -1,0 +1,3 @@
+odoo-addon-helpdesk_mgmt @ git+https://github.com/OCA/helpdesk@refs/pull/1132/head#subdirectory=helpdesk_mgmt
+odoo-addon-helpdesk_mgmt_project @ git+https://github.com/OCA/helpdesk@refs/pull/1161/head#subdirectory=helpdesk_mgmt_project
+odoo-addon-hr_timesheet_time_control @ git+https://github.com/OCA/timesheet@refs/pull/977/head#subdirectory=hr_timesheet_time_control
