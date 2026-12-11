@@ -1,0 +1,3 @@
+odoo-addon-helpdesk_mgmt @ git+https://github.com/OCA/helpdesk@refs/pull/1132/head#subdirectory=helpdesk_mgmt
+odoo-addon-base_territory @ git+https://github.com/OCA/server-tools@refs/pull/3872/head#subdirectory=base_territory
+odoo-addon-fieldservice @ git+https://github.com/OCA/field-service@refs/pull/1684/head#subdirectory=fieldservice
