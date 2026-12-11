@@ -1,6 +1,6 @@
 # Copyright 2024 APSL-Nagarro - Miquel Alzanillas
 import logging
-from datetime import datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 from odoo import fields, models
 
@@ -15,13 +15,13 @@ class HelpdeskTicketTeam(models.Model):
             return self.env.ref(
                 "helpdesk_ticket_close_inactive.warning_inactive_ticket_template"
             ).id
-        except Exception:
+        except ValueError:
             _logger.info("Default warning email template not exists.")
 
     def _default_closing_email_template(self):
         try:
             return self.env.ref("helpdesk_mgmt.closed_ticket_template").id
-        except Exception:
+        except ValueError:
             _logger.info("Default closing email template not exists.")
 
     close_inactive_tickets = fields.Boolean(
@@ -87,19 +87,23 @@ class HelpdeskTicketTeam(models.Model):
         for team_id in teams:
             ticket_stage_ids = team_id.ticket_stage_ids.ids
             ticket_category_ids = team_id.ticket_category_ids.ids
-            closing_limit = datetime.today() - timedelta(
+            closing_limit = datetime.now(UTC).replace(tzinfo=None) - timedelta(
                 days=team_id.inactive_tickets_day_limit_closing
             )
             closing_stage = team_id.closing_ticket_stage
 
             # Warning phase — only active when warning day limit is greater than 0
             if team_id.inactive_tickets_day_limit_warning > 0:
-                warning_limit = datetime.today() - timedelta(
+                warning_limit = datetime.now(UTC).replace(tzinfo=None) - timedelta(
                     days=team_id.inactive_tickets_day_limit_warning
                 )
 
-                warning_limit_day_first_hour = datetime.combine(warning_limit, time.min)
-                warning_limit_day_last_hour = datetime.combine(warning_limit, time.max)
+                warning_limit_day_first_hour = datetime.combine(
+                    warning_limit.date(), time.min
+                )
+                warning_limit_day_last_hour = datetime.combine(
+                    warning_limit.date(), time.max
+                )
                 closing_remaining_days = (
                     team_id.inactive_tickets_day_limit_closing
                     - team_id.inactive_tickets_day_limit_warning
