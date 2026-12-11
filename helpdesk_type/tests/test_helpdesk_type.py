@@ -1,15 +1,16 @@
-from odoo.tests import Form
+from odoo.tests import Form, tagged
 
 from odoo.addons.helpdesk_mgmt.tests import test_helpdesk_ticket
 
 
+@tagged("post_install", "-at_install")
 class TestHelpdeskType(test_helpdesk_ticket.TestHelpdeskTicket):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         Ticket = cls.env["helpdesk.ticket"]
-        Team = cls.env["helpdesk.ticket.team"]
-        Type = cls.env["helpdesk.ticket.type"]
+        Team = cls.env["helpdesk.ticket.team"].with_user(cls.manager)
+        Type = cls.env["helpdesk.ticket.type"].with_user(cls.manager)
 
         cls.ht_team1 = Team.create({"name": "Team 1", "user_ids": [(4, cls.user.id)]})
         cls.ht_type1 = Type.create(

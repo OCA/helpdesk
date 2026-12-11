@@ -180,16 +180,4 @@ msgstr ""
 msgid "Type"
 msgstr "Tipo"
 
-#~ msgid ""
-#~ "Controls if the types are visible on the portal and if they are required."
-#~ msgstr ""
-#~ "Controla si los tipos son visibles en el portal y si son obligatorios."
 
-#~ msgid "Display"
-#~ msgstr "Mostrar"
-
-#~ msgid "Required"
-#~ msgstr "Requerido"
-
-#~ msgid "Types"
-#~ msgstr "Tipos"

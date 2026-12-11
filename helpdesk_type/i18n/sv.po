@@ -179,8 +179,4 @@ msgstr ""
 msgid "Type"
 msgstr "Typ"
 
-#~ msgid "Document issue"
-#~ msgstr "Dokumentärende"
 
-#~ msgid "Last Modified on"
-#~ msgstr "Senast ändrad den"
