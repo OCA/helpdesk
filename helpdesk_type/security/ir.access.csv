@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_helpdesk_ticket_type_user,helpdesk.ticket.type.user,helpdesk.ticket.type,helpdesk_mgmt.group_helpdesk_user,r,
+access_helpdesk_ticket_type_manager,helpdesk.ticket.type.manager,helpdesk.ticket.type,helpdesk_mgmt.group_helpdesk_manager,crud,
+access_helpdesk_ticket_type_portal,helpdesk.ticket.type.portal,helpdesk.ticket.type,base.group_portal,r,
