@@ -214,8 +214,4 @@ msgstr "Buscar em Estágio do Chamado"
 msgid "Tickets"
 msgstr "Chamados"
 
-#~ msgid "Cannot move to Complete until 'Actual End' is filled in"
-#~ msgstr "Não pode passar para Completado até que ‘Fim Real’ seja preenchido"
 
-#~ msgid "Cannot move to Complete until 'Resolution' is filled in"
-#~ msgstr "Não pode passar para Concluído até que 'Resolução' seja preenchida"
