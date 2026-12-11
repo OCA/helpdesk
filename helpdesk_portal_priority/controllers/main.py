@@ -1,6 +1,6 @@
 import logging
 
-import odoo.http as http
+from odoo import http
 
 from odoo.addons.helpdesk_mgmt.controllers.main import HelpdeskTicketController
 

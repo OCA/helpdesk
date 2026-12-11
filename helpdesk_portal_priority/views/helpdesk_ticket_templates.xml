@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <template
         id="portal_create_ticket"
@@ -13,8 +13,8 @@
                 >Priority</label>
                 <div class="col-md-7 col-sm-8">
                     <select
-                        class="form-control"
                         id="priority"
+                        class="form-control"
                         name="priority"
                         required="True"
                     >
