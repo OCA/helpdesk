@@ -237,5 +237,3 @@ msgstr "Com atividade hoje"
 msgid "With ticket"
 msgstr "Com ticket"
 
-#~ msgid "Change the Default Project will not have retroactive effects."
-#~ msgstr "Alterar o Projeto Padrão não terá efeitos retroativos."

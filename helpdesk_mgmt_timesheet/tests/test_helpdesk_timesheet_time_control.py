@@ -2,35 +2,41 @@
 # Copyright 2026 Mario Castillo López <@mcastillol14>
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0
 
-from datetime import datetime, timedelta
+from odoo import fields
+from odoo.exceptions import UserError
+from odoo.tests.common import new_test_user
 
-from odoo import Command, exceptions
-from odoo.tests import common
+from odoo.addons.base.tests.common import BaseCommon
 
 
-class TestHelpdeskTimesheetTimeControl(common.TransactionCase):
+class TestHelpdeskTimesheetTimeControl(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        admin = cls.env.ref("base.user_admin")
-        # Stop any timer running
+        cls.user = new_test_user(
+            cls.env,
+            login="helpdesk_timesheet_user",
+            groups="hr_timesheet.group_hr_timesheet_user,"
+            "helpdesk_mgmt.group_helpdesk_user,"
+            "project.group_project_user",
+        )
         cls.env["account.analytic.line"].search(
             [
                 ("date_time", "!=", False),
-                ("user_id", "=", admin.id),
+                ("user_id", "=", cls.user.id),
                 ("project_id.allow_timesheets", "=", True),
                 ("unit_amount", "=", 0),
             ]
         ).button_end_work()
-        admin.write(
+        cls.env["hr.employee"].create(
             {
-                "group_ids": [
-                    Command.link(cls.env.ref("hr_timesheet.group_hr_timesheet_user").id)
-                ]
+                "name": "Timesheet employee",
+                "user_id": cls.user.id,
+                "company_id": cls.env.company.id,
             }
         )
-        cls.uid = admin.id
-        cls.env = cls.env(user=admin.id)
         cls.project = cls.env["project.project"].create(
             {"name": "Test project", "allow_timesheets": True}
         )
@@ -54,17 +60,20 @@ class TestHelpdeskTimesheetTimeControl(common.TransactionCase):
                 "team_id": team_id.id,
                 "project_id": cls.project.id,
                 "description": "Test ticket description",
-                "user_id": cls.uid,
+                "user_id": cls.user.id,
             }
         )
+        cls.env = cls.env(user=cls.user)
+        cls.uid = cls.user.id
+        cls.ticket = cls.ticket.with_user(cls.user)
         cls.ticket_line = cls.env["account.analytic.line"].create(
             {
-                "date_time": datetime.now() - timedelta(hours=1),
+                "date_time": fields.Datetime.subtract(fields.Datetime.now(), hours=1),
                 "ticket_id": cls.ticket.id,
                 "project_id": cls.project.id,
                 "account_id": cls.analytic_account.id,
                 "name": "Test Ticket Timesheet line",
-                "user_id": cls.uid,
+                "user_id": cls.user.id,
             }
         )
 
@@ -89,14 +98,14 @@ class TestHelpdeskTimesheetTimeControl(common.TransactionCase):
         self.assertEqual(self.ticket.show_time_control, "stop")
         self.ticket.button_end_work()
         # No more running lines, cannot stop again
-        with self.assertRaises(exceptions.UserError):
+        with self.assertRaises(UserError):
             self.ticket.button_end_work()
         # All lines stopped, start new one
         self.ticket.invalidate_recordset()
         self.assertEqual(self.ticket.show_time_control, "start")
         start_action = self.ticket.button_start_work()
         wizard = self._create_wizard(start_action, self.ticket_line)
-        self.assertLessEqual(wizard.date_time, datetime.now())
+        self.assertLessEqual(wizard.date_time, fields.Datetime.now())
         self.assertEqual(wizard.name, self.ticket_line.name)
         self.assertEqual(wizard.project_id, self.ticket.project_id)
         new_act = wizard.with_context(show_created_timer=True).action_switch()
@@ -108,13 +117,8 @@ class TestHelpdeskTimesheetTimeControl(common.TransactionCase):
         self.assertTrue(self.ticket_line.unit_amount)
 
     def test_closest_suggestion_from_ticket(self):
-        # base _closest_suggestion ignores helpdesk.ticket, this override covers it
-        wizard = (
-            self.env["hr.timesheet.switch"]
-            .with_user(self.uid)
-            .with_context(
-                active_model="helpdesk.ticket",
-                active_id=self.ticket.id,
-            )
+        wizard = self.env["hr.timesheet.switch"].with_context(
+            active_model="helpdesk.ticket",
+            active_id=self.ticket.id,
         )
         self.assertEqual(wizard._closest_suggestion(), self.ticket_line)
