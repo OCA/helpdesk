@@ -1,10 +1,14 @@
 # Copyright 2021 Tecnativa - Víctor Martínez
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo.tests.common import new_test_user
+
 from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestMgmtsystemNonconformity(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -19,6 +23,11 @@ class TestMgmtsystemNonconformity(BaseCommon):
         cls.ticket_stage_2 = cls.ticket_stage_1.copy(
             {"name": "Stage 2", "nonconformity_stage_id": cls.nonconformity_stage_2.id}
         )
+        cls.user = new_test_user(
+            cls.env,
+            login="helpdesk_nc_user",
+            groups="helpdesk_mgmt.group_helpdesk_user,mgmtsystem.group_mgmtsystem_user",
+        )
         cls.partner = cls.env["res.partner"].create({"name": "Mr Odoo"})
 
     def test_create_ticket(self):
@@ -26,7 +35,7 @@ class TestMgmtsystemNonconformity(BaseCommon):
             {
                 "name": "Test ticket",
                 "partner_id": self.partner.id,
-                "user_id": self.env.ref("base.user_admin").id,
+                "user_id": self.user.id,
                 "description": "description",
                 "stage_id": self.ticket_stage_1.id,
             }

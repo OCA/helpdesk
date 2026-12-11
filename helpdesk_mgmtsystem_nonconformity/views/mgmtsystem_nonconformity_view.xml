@@ -15,7 +15,7 @@
                     type="action"
                     context="{'search_default_nonconformity_id': id, 'default_nonconformity_id': id}"
                     name="%(helpdesk_mgmt.helpdesk_ticket_action)d"
-                    icon="fa-life-ring"
+                    icon="support"
                 >
                     <field string="Tickets" name="ticket_count" widget="statinfo" />
                 </button>
