@@ -1,0 +1,2 @@
+# Re-pin after helpdesk_mgmt 20.0 is released.
+odoo-addon-helpdesk_mgmt @ git+https://github.com/OCA/helpdesk@refs/pull/1132/head#subdirectory=helpdesk_mgmt
