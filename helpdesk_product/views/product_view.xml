@@ -18,7 +18,7 @@
                     type="object"
                     class="oe_stat_button"
                     invisible="not ticket_active and not helpdesk_ticket_count"
-                    icon="fa-life-ring"
+                    icon="support"
                 >
                     <field
                         string="Tickets"
