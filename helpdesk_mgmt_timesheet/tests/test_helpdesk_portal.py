@@ -4,8 +4,6 @@ from odoo.addons.helpdesk_mgmt.tests import test_helpdesk_portal
 
 
 class TestHelpdeskPortal(test_helpdesk_portal.TestHelpdeskPortalBase):
-    """ """
-
     def setUp(self):
         super().setUp()
         self.env.company.helpdesk_mgmt_portal_select_team = True

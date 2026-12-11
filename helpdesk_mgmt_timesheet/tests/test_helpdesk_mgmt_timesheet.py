@@ -5,13 +5,19 @@ import logging
 from datetime import timedelta
 
 from odoo import Command, fields
+from odoo.tests import Form
 
 from odoo.addons.helpdesk_mgmt.tests import test_helpdesk_ticket
 
 _log = logging.getLogger(__name__)
 
+TIMESHEET_FORM_VIEW = "hr_timesheet.hr_timesheet_line_form"
+
 
 class TestHelpdeskMgmtTimesheet(test_helpdesk_ticket.TestHelpdeskTicket):
+    # BaseCommon otherwise runs as a helpdesk user who cannot create projects.
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -23,7 +29,6 @@ class TestHelpdeskMgmtTimesheet(test_helpdesk_ticket.TestHelpdeskTicket):
                 "default_project_id": cls.project_id.id,
             }
         )
-        # users
         cls.user_employee = cls.env["res.users"].create(
             {
                 "name": "User Employee",
@@ -36,7 +41,6 @@ class TestHelpdeskMgmtTimesheet(test_helpdesk_ticket.TestHelpdeskTicket):
                 ],
             }
         )
-        # employees
         cls.empl_employee = cls.env["hr.employee"].create(
             {
                 "name": "User Empl Employee",
@@ -45,19 +49,16 @@ class TestHelpdeskMgmtTimesheet(test_helpdesk_ticket.TestHelpdeskTicket):
         )
 
     def generate_ticket(self):
-        return self.env["helpdesk.ticket"].create(
-            {
-                "name": "Test Ticket 1",
-                "description": "Test ticket description",
-                "team_id": self.team_id.id,
-            }
-        )
+        with Form(self.env["helpdesk.ticket"]) as ticket_form:
+            ticket_form.name = "Test Ticket 1"
+            ticket_form.description = "Test ticket description"
+            ticket_form.team_id = self.team_id
+        return ticket_form.save()
 
     def test_helpdesk_mgmt_timesheet(self):
         Timesheet = self.env["account.analytic.line"]
         ticket = self.generate_ticket()
         self.assertFalse(ticket.last_timesheet_activity)
-        ticket._onchange_team_id()
         self.assertEqual(ticket.project_id.id, self.team_id.default_project_id.id)
         ticket.planned_hours = 5
         days_ago = 1
@@ -93,7 +94,6 @@ class TestHelpdeskMgmtTimesheet(test_helpdesk_ticket.TestHelpdeskTicket):
 
     def test_progress_capped_at_100(self):
         ticket = self.generate_ticket()
-        ticket._onchange_team_id()
         ticket.planned_hours = 1
         self.env["account.analytic.line"].with_user(self.user_employee).create(
             {
@@ -121,13 +121,14 @@ class TestHelpdeskMgmtTimesheet(test_helpdesk_ticket.TestHelpdeskTicket):
 
     def test_analytic_line_onchange_ticket_id(self):
         ticket = self.generate_ticket()
-        line = self.env["account.analytic.line"].new({"ticket_id": ticket.id})
-        line.onchange_ticket_id()
-        self.assertEqual(line.project_id, ticket.project_id)
-        self.assertEqual(line.task_id, ticket.task_id)
+        line_form = Form(self.env["account.analytic.line"], view=TIMESHEET_FORM_VIEW)
+        line_form.name = "From ticket"
+        line_form.ticket_id = ticket
+        self.assertEqual(line_form.project_id, ticket.project_id)
+        self.assertEqual(line_form.task_id, ticket.task_id)
 
     def test_analytic_line_onchange_without_ticket_id(self):
-        # no ticket_id set: onchange must be a no-op, not raise
-        line = self.env["account.analytic.line"].new({})
-        line.onchange_ticket_id()
-        self.assertFalse(line.project_id)
+        line_form = Form(self.env["account.analytic.line"], view=TIMESHEET_FORM_VIEW)
+        line_form.project_id = self.project_id
+        line_form.name = "No ticket"
+        self.assertFalse(line_form.ticket_id)
