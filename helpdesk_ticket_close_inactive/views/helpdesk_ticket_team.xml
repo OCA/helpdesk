@@ -1,6 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- Add 'redmine_status_id' on helpdesk stage -->
-    <record model="ir.ui.view" id="inherit_view_project">
+    <record id="inherit_view_project" model="ir.ui.view">
         <field name="name">helpdesk.ticket.team.form.inherit</field>
         <field name="model">helpdesk.ticket.team</field>
         <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_team_form" />
