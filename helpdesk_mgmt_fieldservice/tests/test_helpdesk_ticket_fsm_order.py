@@ -11,6 +11,8 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestHelpdeskTicketFSMOrder(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -128,7 +130,7 @@ class TestHelpdeskTicketFSMOrder(BaseCommon):
         # checking action_complete on fsm.order with ticket
         resolution = "High resolution"
         for idx, order in enumerate(fsm_orders[:-1]):
-            order.resolution = resolution + f" {idx + 1!s}"
+            order.resolution = resolution + f" {idx + 1}"
             order.action_complete()
         self.assertRecordValues(
             fsm_orders[:-1],
