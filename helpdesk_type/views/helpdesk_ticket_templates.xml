@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <template id="portal_ticket_list" inherit_id="helpdesk_mgmt.portal_ticket_list">
         <xpath expr="//th[@t-if=&quot;groupby != 'stage'&quot;]" position="after">
@@ -12,7 +12,7 @@
                 t-if="request.env.company.helpdesk_mgmt_portal_type"
                 name="td_ticket_type_value"
             >
-                <span t-esc="ticket.type_id.name" />
+                <span t-out="ticket.type_id.name" />
             </td>
         </xpath>
     </template>
@@ -21,12 +21,12 @@
             expr="//label[@for='category']/ancestor::div[hasclass('form-group')]"
             position="after"
         >
-            <div class="form-group" t-if="types" name="form_group_ticket_type">
+            <div t-if="types" class="form-group" name="form_group_ticket_type">
                 <label class="col-md-3 col-sm-4 control-label" for="type">Type</label>
                 <div class="col-md-7 col-sm-8">
                     <select
-                        class="form-control"
                         id="type"
+                        class="form-control"
                         name="type"
                         t-att-required="ticket_type_id_required"
                     >
@@ -36,7 +36,7 @@
                                 t-attf-value="#{type.id}"
                                 t-att-selected="len(types) == 1"
                             >
-                                <t t-esc="type.name" />
+                                <t t-out="type.name" />
                             </option>
                         </t>
                     </select>
@@ -51,7 +51,7 @@
         <xpath expr="//span[@t-field='ticket.category_id']/.." position="before">
             <div t-if="ticket.type_id" name="ticket_type_id">
                 <strong>Type:</strong>
-                <span t-esc="ticket.type_id.name" />
+                <span t-out="ticket.type_id.name" />
             </div>
         </xpath>
     </template>
