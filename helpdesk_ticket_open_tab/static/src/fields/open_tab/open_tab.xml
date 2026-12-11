@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
     <t t-name="helpdesk_ticket_open_tab.OpenTabField">
         <a
-            t-att-href="url"
+            t-att-href="this.url"
             class="btn btn-link btn-sm p-0"
             target="_blank"
             rel="noopener noreferrer"
@@ -10,7 +10,7 @@
             aria-label="Open ticket in a new tab"
             t-on-click.stop=""
         >
-            <i class="fa fa-external-link" aria-hidden="true" />
+            <i class="oi" data-icon="open_in_new" aria-hidden="true" />
         </a>
     </t>
 </templates>
