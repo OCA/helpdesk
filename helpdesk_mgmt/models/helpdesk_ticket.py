@@ -348,7 +348,9 @@ class HelpdeskTicket(models.Model):
         defaults.update(custom_values)
         ticket = super().message_new(msg, custom_values=defaults)
         # Use mail gateway tools to search for partners to subscribe
-        email_list = tools.email_split(msg.get("cc") or "")
+        email_list = tools.email_split(
+            (msg.get("to") or "") + "," + (msg.get("cc") or "")
+        )
         partner_ids = [
             p.id
             for p in self.env["mail.thread"]._mail_find_partner_from_emails(
