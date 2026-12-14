@@ -333,7 +333,7 @@ class TestCustomerResponse(HttpCaseWithUserPortal):
         """Route without thread_id returns None instead of raising."""
         MailThread = self.env["mail.thread"]
         routes = [("helpdesk.ticket", None, {}, self.env.user.id, None)]
-        result = MailThread.change_ticket_status_via_mail(
+        result = MailThread._change_ticket_status_via_mail(
             routes, {"email_from": "external@example.com"}
         )
         self.assertIsNone(result)
@@ -344,7 +344,7 @@ class TestCustomerResponse(HttpCaseWithUserPortal):
         ticket.stage_id = self.stage_in_progress
         MailThread = self.env["mail.thread"]
         routes = [("helpdesk.ticket", ticket.id, {}, self.env.user.id, None)]
-        MailThread.change_ticket_status_via_mail(
+        MailThread._change_ticket_status_via_mail(
             routes, {"email_from": ticket.partner_email}
         )
         self.assertEqual(ticket.stage_id, self.stage_done)
@@ -355,7 +355,7 @@ class TestCustomerResponse(HttpCaseWithUserPortal):
         ticket.stage_id = self.stage_in_progress
         MailThread = self.env["mail.thread"]
         routes = [("helpdesk.ticket", ticket.id, {}, self.env.user.id, None)]
-        MailThread.change_ticket_status_via_mail(
+        MailThread._change_ticket_status_via_mail(
             routes, {"email_from": ticket.partner_id.email}
         )
         self.assertEqual(ticket.stage_id, self.stage_done)
@@ -366,7 +366,7 @@ class TestCustomerResponse(HttpCaseWithUserPortal):
         ticket.stage_id = self.stage_in_progress
         MailThread = self.env["mail.thread"]
         routes = [("helpdesk.ticket", ticket.id, {}, self.env.user.id, None)]
-        MailThread.change_ticket_status_via_mail(
+        MailThread._change_ticket_status_via_mail(
             routes, {"email_from": ticket.partner_email}
         )
         self.assertEqual(ticket.stage_id, self.stage_done)
