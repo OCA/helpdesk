@@ -25,7 +25,7 @@ class HelpdeskTicket(models.Model):
         """Determine whether an incoming email should update the ticket stage.
 
         The current stage and team configuration are checked by
-        `change_ticket_status_via_mail()` before calling this method.
+        `_change_ticket_status_via_mail()` before calling this method.
         """
         self.ensure_one()
         ticket_email = email_normalize(

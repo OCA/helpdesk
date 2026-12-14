@@ -10,7 +10,7 @@ class MailThread(models.AbstractModel):
         if not self._skip_ticket_stage_update_from_autoreply(
             message, message_dict, routes
         ):
-            self.change_ticket_status_via_mail(routes, message_dict)
+            self._change_ticket_status_via_mail(routes, message_dict)
         return super()._message_route_process(message, message_dict, routes)
 
     def _skip_ticket_stage_update_from_autoreply(self, message, message_dict, routes):
@@ -21,7 +21,7 @@ class MailThread(models.AbstractModel):
         """
         return False
 
-    def change_ticket_status_via_mail(self, routes, message_dict):
+    def _change_ticket_status_via_mail(self, routes, message_dict):
         if routes and routes[0][0] == "helpdesk.ticket":
             ticket_id = routes[0][1]
             if not ticket_id:
