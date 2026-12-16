@@ -1,0 +1,4 @@
+# helpdesk_mgmt 20.0 is on the branch. These three are still unreleased.
+odoo-addon-helpdesk_mgmt_project @ git+https://github.com/OCA/helpdesk@refs/pull/1161/head#subdirectory=helpdesk_mgmt_project
+odoo-addon-hr_timesheet_time_control @ git+https://github.com/OCA/timesheet@refs/pull/977/head#subdirectory=hr_timesheet_time_control
+odoo-addon-helpdesk_mgmt_timesheet @ git+https://github.com/OCA/helpdesk@refs/pull/1183/head#subdirectory=helpdesk_mgmt_timesheet
