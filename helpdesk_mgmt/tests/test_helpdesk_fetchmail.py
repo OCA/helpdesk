@@ -108,6 +108,12 @@ class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
         )
         cc = "cc@example.com"
         cc_partner = self.env["res.partner"].create({"name": "CC Partner", "email": cc})
+        alias_partner = self.env["res.partner"].create(
+            {
+                "name": "Test partner",
+                "email": "general-alias-for-tickets@local.test",
+            }
+        )
         # keep a list of existing tickets
         ticket_ids = self.env["helpdesk.ticket"].search([])
         self._dummy_fetchmail_process(email_from=email_from, cc=cc)
@@ -117,6 +123,13 @@ class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
         self.assertEqual(ticket.partner_email, email_from)
         self.assertEqual(ticket.partner_id, partner)
         self.assertIn(partner, ticket.message_partner_ids)
+        self.assertIn(alias_partner, ticket.message_partner_ids)
         folowers_partners = ticket.message_follower_ids.mapped("partner_id")
         self.assertIn(partner, folowers_partners)
         self.assertIn(cc_partner, folowers_partners)
+        self.assertIn(alias_partner, folowers_partners)
+        self.assertEqual(ticket._mail_get_customer(), partner)
+        res = ticket._message_add_suggested_recipients()[ticket.id]
+        self.assertIn(partner, res["partners"])
+        self.assertIn(email_from, res["email_to_lst"])
+        self.assertIn(cc, res["email_to_lst"])
