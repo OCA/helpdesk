@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<odoo>
+    <record id="changed_stage_template" model="mail.template">
+        <field name="body_html" type="html">
+            <p>Hello <t t-out="object.partner_name or object.partner_id.name" />,</p>
+            <p>
+                    The ticket <t t-out="object.display_name" />
+                    stage has changed to <t t-out="object.stage_id.name" />.
+                </p>
+        </field>
+    </record>
+    <record id="closed_ticket_template" model="mail.template">
+        <field name="body_html" type="html">
+            <p>Hello <t t-out="object.partner_name or object.partner_id.name" />,</p>
+            <p>The ticket <t t-out="object.display_name" /> has been closed.</p>
+        </field>
+    </record>
+    <record id="helpdesk_ticket_category_comp_rule" model="ir.rule">
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="helpdesk_ticket_channel_comp_rule" model="ir.rule">
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="helpdesk_ticket_comp_rule" model="ir.rule">
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="helpdesk_ticket_stage_comp_rule" model="ir.rule">
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="helpdesk_ticket_tag_comp_rule" model="ir.rule">
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="helpdesk_ticket_team_comp_rule" model="ir.rule">
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+</odoo>
