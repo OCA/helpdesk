@@ -32,13 +32,7 @@ msgstr ""
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket__display_name
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__display_name
-#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_mail_thread__display_name
 msgid "Display Name"
-msgstr ""
-
-#. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
 msgstr ""
 
 #. module: helpdesk_ticket_partner_response
@@ -54,7 +48,6 @@ msgstr ""
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket__id
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__id
-#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_mail_thread__id
 msgid "ID"
 msgstr ""
 
