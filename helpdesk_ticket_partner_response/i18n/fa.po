@@ -35,14 +35,8 @@ msgstr "مراحل مبدأ به‌روزرسانی خودکار"
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket__display_name
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__display_name
-#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_mail_thread__display_name
 msgid "Display Name"
 msgstr "نام نمایشی"
-
-#. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
-msgstr "رشته ایمیل"
 
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket
@@ -57,7 +51,6 @@ msgstr "تیم تیکت‌های پشتیبانی"
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket__id
 #: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__id
-#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_mail_thread__id
 msgid "ID"
 msgstr "شناسه"
 
@@ -80,3 +73,6 @@ msgstr "مرحله مقصد هنگام ارسال پیام توسط مخاطب "
 #: model:ir.model.fields,help:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autoupdate_ticket_stage
 msgid "Update ticket stage when a new message is registered by the partner."
 msgstr "به‌روزرسانی مرحله تیکت هنگام ثبت پیام جدید توسط مخاطب."
+
+#~ msgid "Email Thread"
+#~ msgstr "رشته ایمیل"
