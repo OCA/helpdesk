@@ -31,8 +31,8 @@ msgid "Autoupdate Source Stages"
 msgstr ""
 
 #. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
+#: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
 msgstr ""
 
 #. module: helpdesk_ticket_partner_response

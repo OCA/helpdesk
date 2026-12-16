@@ -33,11 +33,6 @@ msgid "Autoupdate Source Stages"
 msgstr "Otomatik Güncelleme Kaynak Aşamaları"
 
 #. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
-msgstr "E-Posta İşlemleri"
-
-#. module: helpdesk_ticket_partner_response
 #: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
 msgstr "Yardım Masası Talebi"
@@ -68,3 +63,6 @@ msgid "Update ticket stage when a new message is registered by the partner."
 msgstr ""
 "Partner tarafından yeni bir mesaj kaydedildiğinde destek kaydı aşamasını "
 "güncelle."
+
+#~ msgid "Email Thread"
+#~ msgstr "E-Posta İşlemleri"

@@ -33,9 +33,9 @@ msgid "Autoupdate Source Stages"
 msgstr "Aggiorna automaticamente fase origine"
 
 #. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
-msgstr "Discussione e-mail"
+#: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr ""
 
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket_team
@@ -63,3 +63,6 @@ msgid "Update ticket stage when a new message is registered by the partner."
 msgstr ""
 "Aggiorna la fase del ticket quando un nuovo messaggio viene registrato dal "
 "partner."
+
+#~ msgid "Email Thread"
+#~ msgstr "Discussione e-mail"

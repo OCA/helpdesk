@@ -34,11 +34,6 @@ msgid "Autoupdate Source Stages"
 msgstr "Samodejno posodobi izvorne stopnje"
 
 #. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
-msgstr "E-poštni niz"
-
-#. module: helpdesk_ticket_partner_response
 #: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
 msgstr "Zahtevek za podporo"
@@ -66,3 +61,6 @@ msgstr "Ciljna stopnja ob objavi sporočila partnerja "
 #: model:ir.model.fields,help:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autoupdate_ticket_stage
 msgid "Update ticket stage when a new message is registered by the partner."
 msgstr "Posodobi stopnjo zahtevka, ko partner registrira novo sporočilo."
+
+#~ msgid "Email Thread"
+#~ msgstr "E-poštni niz"

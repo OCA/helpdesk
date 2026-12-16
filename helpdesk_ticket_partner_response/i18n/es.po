@@ -34,9 +34,9 @@ msgid "Autoupdate Source Stages"
 msgstr "Etapas de origen de actualización automática"
 
 #. module: helpdesk_ticket_partner_response
-#: model:ir.model,name:helpdesk_ticket_partner_response.model_mail_thread
-msgid "Email Thread"
-msgstr "Hilo de correo"
+#: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr ""
 
 #. module: helpdesk_ticket_partner_response
 #: model:ir.model,name:helpdesk_ticket_partner_response.model_helpdesk_ticket_team
@@ -63,3 +63,6 @@ msgstr "Etapa objetivo en la publicación del mensaje del socio "
 msgid "Update ticket stage when a new message is registered by the partner."
 msgstr ""
 "Etapa de actualización del ticket cuando el socio registra un nuevo mensaje."
+
+#~ msgid "Email Thread"
+#~ msgstr "Hilo de correo"
