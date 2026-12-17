@@ -1,6 +1,8 @@
 from odoo.tests import Form, tagged
 
 from odoo.addons.helpdesk_mgmt.tests import test_helpdesk_ticket
+from odoo.addons.helpdesk_type.controllers.main import HelpdeskTicketControllerTypes
+from odoo.addons.http_routing.tests.common import MockRequest
 
 
 @tagged("post_install", "-at_install")
@@ -49,3 +51,38 @@ class TestHelpdeskType(test_helpdesk_ticket.TestHelpdeskTicket):
             "Helpdesk Ticket: When type is changed, ticket user should be reset if"
             " current user does not belong to a team assigned to the new type",
         )
+
+    def test_portal_type_selection(self):
+        hidden = self.ht_type2
+        hidden.show_in_portal = False
+        company = self.env.company
+        company.helpdesk_mgmt_portal_type = False
+        company.helpdesk_mgmt_portal_type_id_required = False
+        controller = HelpdeskTicketControllerTypes()
+        submit = {
+            "subject": "Portal ticket",
+            "description": "Created from the portal",
+        }
+        with MockRequest(self.env):
+            values = controller._get_create_new_ticket_values()
+            self.assertFalse(values["types"])
+            self.assertFalse(values["ticket_type_id_required"])
+            vals = controller._prepare_submit_ticket_vals(**submit)
+            self.assertNotIn("type_id", vals)
+
+            company.helpdesk_mgmt_portal_type = True
+            company.helpdesk_mgmt_portal_type_id_required = True
+            values = controller._get_create_new_ticket_values()
+            self.assertIn(self.ht_type1, values["types"])
+            self.assertNotIn(hidden, values["types"])
+            self.assertTrue(values["ticket_type_id_required"])
+            vals = controller._prepare_submit_ticket_vals(**submit)
+            self.assertNotIn("type_id", vals)
+            vals = controller._prepare_submit_ticket_vals(**submit, type="nope")
+            self.assertNotIn("type_id", vals)
+            vals = controller._prepare_submit_ticket_vals(**submit, type="999999")
+            self.assertNotIn("type_id", vals)
+            vals = controller._prepare_submit_ticket_vals(
+                **submit, type=str(self.ht_type1.id)
+            )
+            self.assertEqual(vals["type_id"], self.ht_type1.id)
