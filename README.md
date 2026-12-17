@@ -23,6 +23,7 @@ Available addons
 addon | version | maintainers | summary
 --- | --- | --- | ---
 [helpdesk_mgmt](helpdesk_mgmt/) | 20.0.1.0.0 |  | Helpdesk
+[helpdesk_mgmt_project](helpdesk_mgmt_project/) | 20.0.1.0.0 |  | Add the option to select project in the tickets.
 
 [//]: # (end addons)
 

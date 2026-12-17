@@ -1,8 +1,9 @@
 [project]
 name = "odoo-addons-oca-helpdesk"
-version = "20.0.20261211.0"
+version = "20.0.20261217.0"
 dependencies = [
     "odoo-addon-helpdesk_mgmt==20.0.*",
+    "odoo-addon-helpdesk_mgmt_project==20.0.*",
 ]
 classifiers=[
     "Programming Language :: Python",
