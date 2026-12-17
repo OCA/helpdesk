@@ -62,6 +62,7 @@ class HelpdeskTicket(models.Model):
         "project_id.sale_line_id",
         "milestone_id.sale_line_id",
         "allow_billable",
+        "partner_id",
     )
     def _compute_sale_line(self):
         for ticket in self:
@@ -86,7 +87,7 @@ class HelpdeskTicket(models.Model):
                     sale_line = ticket.project_id.sale_line_id
                 ticket.sale_line_id = sale_line
 
-    @api.depends("sale_line_id", "project_id", "allow_billable")
+    @api.depends("sale_line_id", "project_id", "allow_billable", "partner_id")
     def _compute_sale_order_id(self):
         for ticket in self:
             if not ticket.allow_billable:
@@ -97,8 +98,6 @@ class HelpdeskTicket(models.Model):
                 or ticket.project_id.sale_order_id
                 or ticket.sale_order_id
             )
-            if sale_order and not ticket.partner_id:
-                ticket.partner_id = sale_order.partner_id
             consistent_partners = (
                 sale_order.partner_id
                 | sale_order.partner_invoice_id
@@ -108,3 +107,21 @@ class HelpdeskTicket(models.Model):
                 ticket.sale_order_id = sale_order
             else:
                 ticket.sale_order_id = False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("partner_id") and vals.get("project_id"):
+                project = self.env["project.project"].browse(vals["project_id"])
+                if project.sale_order_id:
+                    vals["partner_id"] = project.sale_order_id.partner_id.id
+        return super().create(vals_list)
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "project_id" in vals and "partner_id" not in vals:
+            project = self.env["project.project"].browse(vals["project_id"])
+            empty_partner = self.filtered(lambda ticket: not ticket.partner_id)
+            if project.sale_order_id and empty_partner:
+                empty_partner.write({"partner_id": project.sale_order_id.partner_id.id})
+        return result
