@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
         <field name="arch" type="xml">
             <page name="other_info" position="after">
-                <page string="Service Orders">
+                <page string="Service Orders" groups="fieldservice.group_fsm_user_own">
                     <button
                         name="action_create_order"
                         string="Create FSM Order"
@@ -29,7 +29,10 @@
                 </page>
             </page>
             <field name="partner_id" position="after">
-                <field name="fsm_location_id" />
+                <field
+                    name="fsm_location_id"
+                    groups="fieldservice.group_fsm_user_own"
+                />
             </field>
         </field>
     </record>
@@ -78,7 +81,10 @@
         <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_tree" />
         <field name="arch" type="xml">
             <field name="partner_name" position="after">
-                <field name="fsm_location_id" />
+                <field
+                    name="fsm_location_id"
+                    groups="fieldservice.group_fsm_user_own"
+                />
             </field>
         </field>
     </record>
@@ -89,7 +95,10 @@
         <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_view_search" />
         <field name="arch" type="xml">
             <field name="partner_id" position="after">
-                <field name="fsm_location_id" />
+                <field
+                    name="fsm_location_id"
+                    groups="fieldservice.group_fsm_user_own"
+                />
             </field>
         </field>
     </record>
