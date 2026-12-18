@@ -1,0 +1,1 @@
+On a ticket of a configured team, click "Send message" in the chatter or open the full email composer. "Send & Change to <stage>" (also triggered by Ctrl+Enter in the chatter and the `q` hotkey in the email composer) sends the message and moves the ticket to the configured stage. "Send" only sends the message. Log notes are not affected.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nitrokey GmbH
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="email_compose_message_wizard_form" model="ir.ui.view">
+        <field name="name">mail.compose.message.form.helpdesk.send.change.stage</field>
+        <field name="model">mail.compose.message</field>
+        <field name="inherit_id" ref="mail.email_compose_message_wizard_form" />
+        <field name="arch" type="xml">
+            <widget name="mail_composer_send_dropdown" position="after">
+                <field name="helpdesk_send_target_stage_id" invisible="1" />
+                <field name="helpdesk_send_target_stage_name" invisible="1" />
+                <field name="helpdesk_change_stage" invisible="1" />
+            </widget>
+        </field>
+    </record>
+</odoo>
