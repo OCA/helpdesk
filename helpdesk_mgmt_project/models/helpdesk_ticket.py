@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class HelpdeskTicket(models.Model):
@@ -34,3 +35,30 @@ class HelpdeskTicket(models.Model):
         for record in self:
             if record.task_id.project_id != record.project_id:
                 record.task_id = False
+
+    def _prepare_task_values(self):
+        self.ensure_one()
+        vals = {
+            "name": self.name,
+            "description": self.description,
+            "project_id": self.project_id.id,
+            "partner_id": self.partner_id.id,
+            "company_id": self.company_id.id,
+        }
+        if self.milestone_id:
+            vals["milestone_id"] = self.milestone_id.id
+        if self.user_id:
+            vals["user_ids"] = [fields.Command.set(self.user_id.ids)]
+        return vals
+
+    def action_create_task(self):
+        self.ensure_one()
+        if not self.project_id:
+            raise UserError(
+                self.env._("Please select a project before creating a task.")
+            )
+        if self.task_id:
+            raise UserError(self.env._("A task is already linked to this ticket."))
+        task = self.env["project.task"].create(self._prepare_task_values())
+        self.task_id = task
+        return True

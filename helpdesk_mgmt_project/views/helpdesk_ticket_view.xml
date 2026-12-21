@@ -36,13 +36,31 @@
                 <field name="project_id" invisible="1" />
                 <field name="project_id" groups="project.group_project_user" />
                 <field name="task_id" invisible="1" />
-                <field
-                    name="task_id"
-                    domain="[('project_id', '=', project_id)]"
+                <label
+                    for="task_id"
                     invisible="not project_id"
-                    context="{'default_project_id': project_id}"
                     groups="project.group_project_user"
                 />
+                <div
+                    class="o_row"
+                    invisible="not project_id"
+                    groups="project.group_project_user"
+                >
+                    <field
+                        name="task_id"
+                        domain="[('project_id', '=', project_id)]"
+                        options="{'no_create': True}"
+                    />
+                    <button
+                        name="action_create_task"
+                        type="object"
+                        string="Create task"
+                        class="btn-link"
+                        icon="fa-plus"
+                        invisible="task_id or not project_id"
+                        groups="project.group_project_user"
+                    />
+                </div>
                 <t groups="project.group_project_milestone">
                     <field
                         name="milestone_id"

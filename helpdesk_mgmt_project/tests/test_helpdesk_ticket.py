@@ -1,3 +1,4 @@
+from odoo.exceptions import UserError
 from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.helpdesk_mgmt.tests.common import TestHelpdeskTicketBase
@@ -175,3 +176,43 @@ class TestHelpdeskTicketProject(TestHelpdeskTicketBase):
         self.assertEqual(2, len(milestone_requests))
         self.assertIn(ticket_1, milestone_requests)
         self.assertIn(ticket_2, milestone_requests)
+
+    def test_action_create_task(self):
+        tag = self.env["helpdesk.ticket.tag"].create({"name": "Support Tag"})
+        partner = self.env["res.partner"].create({"name": "Test Customer"})
+        ticket = self.env["helpdesk.ticket"].create(
+            {
+                "name": "Ticket for task creation",
+                "description": "<p>Detailed issue description</p>",
+                "project_id": self.project1.id,
+                "milestone_id": self.milestone.id,
+                "partner_id": partner.id,
+                "user_id": self.user.id,
+                "tag_ids": [(6, 0, tag.ids)],
+            }
+        )
+        ticket.action_create_task()
+        task = ticket.task_id
+        self.assertTrue(task)
+        self.assertEqual(task.name, ticket.name)
+        self.assertEqual(task.description, ticket.description)
+        self.assertEqual(task.project_id, self.project1)
+        self.assertEqual(task.milestone_id, self.milestone)
+        self.assertEqual(ticket.milestone_id, self.milestone)
+        self.assertEqual(task.partner_id, partner)
+        self.assertEqual(task.company_id, ticket.company_id)
+        self.assertEqual(task.user_ids, self.user)
+        self.assertFalse(task.tag_ids)
+
+        with self.assertRaises(UserError):
+            ticket.action_create_task()
+
+    def test_action_create_task_no_project(self):
+        ticket = self.env["helpdesk.ticket"].create(
+            {
+                "name": "Ticket without project",
+                "description": "No project set",
+            }
+        )
+        with self.assertRaises(UserError):
+            ticket.action_create_task()
