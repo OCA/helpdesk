@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Nitrokey GmbH
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates xml:space="preserve">
+    <t t-inherit="mail.Composer.sendButton" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o-mail-Composer-send')]" position="before">
+            <button
+                t-if="extended and helpdeskTargetStage"
+                class="o-helpdesk-send-change-stage btn btn-primary btn-sm"
+                t-on-click="sendMessage"
+                t-att-disabled="isSendButtonDisabled"
+                t-out="helpdeskSendAndChangeText"
+            />
+        </xpath>
+        <xpath expr="//button[hasclass('o-mail-Composer-send')]" position="attributes">
+            <attribute name="t-on-click">onClickHelpdeskPlainSend</attribute>
+            <attribute name="t-att-class">{
+                'btn-primary btn-sm': extended and !helpdeskTargetStage,
+                'btn-secondary btn-sm': extended and helpdeskTargetStage,
+                'btn-link rounded-circle p-0': !extended,
+                'me-2': env.inDiscussApp,
+                'border-start-0': env.inDiscussApp and !props.composer.message,
+                'border-0': props.composer.message,
+            }</attribute>
+        </xpath>
+    </t>
+</templates>
