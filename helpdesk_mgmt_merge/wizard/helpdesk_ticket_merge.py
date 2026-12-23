@@ -80,9 +80,10 @@ class HelpdeskTicketMerge(models.TransientModel):
             ticket._get_html_link(ticket.number) for ticket in merged_tickets
         )
         self._add_message(self.env._("from"), ticket_numbers, self.dst_ticket_id)
+        # sudo: only administrators can change the res_id of a message
         merged_tickets.message_ids.filtered(
             lambda r: r.message_type != "notification"
-        ).write({"res_id": self.dst_ticket_id.id})
+        ).sudo().write({"res_id": self.dst_ticket_id.id})
         merged_tickets.activity_ids.write({"res_id": self.dst_ticket_id.id})
         merged_tickets.write({"active": False})
 
