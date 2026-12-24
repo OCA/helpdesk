@@ -63,3 +63,52 @@ class TestHelpdeskMgmtProjectStage(TransactionCase):
         self.assertEqual(task.stage_id, self.task_stage_progress)
         task.stage_id = False
         self.assertEqual(ticket.stage_id, self.ticket_stage_progress)
+
+    def test_sync_limit_single_task_blocks_sibling_cascade(self):
+        """A stage flagged "Sync Only If Single Task" must not propagate
+        a stage change to a task that is shared by more than one ticket,
+        nor let that task cascade the change back to its other tickets."""
+        self.ticket_stage_done.sync_limit_single_task = True
+        task = self.task.with_user(self.user)
+        task.stage_id = self.task_stage_progress
+        ticket_1 = self.ticket.with_user(self.user)
+        ticket_1.task_id = task
+        ticket_2 = (
+            self.env["helpdesk.ticket"]
+            .create(
+                {
+                    "name": "Ticket 2",
+                    "project_id": self.project.id,
+                    "description": "Second ticket on the same task",
+                }
+            )
+            .with_user(self.user)
+        )
+        ticket_2.task_id = task
+        ticket_2.stage_id = self.ticket_stage_progress
+
+        # Moving one ticket to the limited stage must not move the
+        # shared task (it has two tickets), nor the sibling ticket.
+        ticket_1.stage_id = self.ticket_stage_done
+        self.assertEqual(task.stage_id, self.task_stage_progress)
+        self.assertEqual(ticket_2.stage_id, self.ticket_stage_progress)
+
+        # Moving the task itself must not cascade to either ticket.
+        task.stage_id = self.task_stage_done
+        self.assertEqual(ticket_1.stage_id, self.ticket_stage_done)
+        self.assertEqual(ticket_2.stage_id, self.ticket_stage_progress)
+
+    def test_sync_limit_single_task_allows_single_ticket(self):
+        """With the limit enabled, a task linked to a single ticket still
+        syncs normally in both directions."""
+        self.ticket_stage_done.sync_limit_single_task = True
+        ticket = self.ticket.with_user(self.user)
+        task = self.task.with_user(self.user)
+        task.stage_id = self.task_stage_progress
+        ticket.task_id = task
+
+        task.stage_id = self.task_stage_done
+        self.assertEqual(ticket.stage_id, self.ticket_stage_done)
+
+        ticket.stage_id = self.ticket_stage_progress
+        self.assertEqual(task.stage_id, self.task_stage_progress)

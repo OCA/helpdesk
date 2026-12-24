@@ -21,5 +21,8 @@ class HelpdeskTicket(models.Model):
         new_stage = (self.stage_id.task_stage_ids & self.task_id.project_id.type_ids)[
             :1
         ]
-        if new_stage and self.task_id.stage_id != new_stage:
-            self.task_id.stage_id = new_stage
+        if not new_stage or self.task_id.stage_id == new_stage:
+            return
+        if self.stage_id.sync_limit_single_task and len(self.task_id.ticket_ids) != 1:
+            return
+        self.task_id.stage_id = new_stage

@@ -13,3 +13,11 @@ class HelpdeskTicketStage(models.Model):
         column1="helpdesk_ticket_stage_id",
         column2="project_task_type_id",
     )
+    sync_limit_single_task = fields.Boolean(
+        string="Sync Only If Single Task",
+        help="When reaching or leaving this stage, skip the automatic "
+        "stage synchronization between a ticket and its task if the "
+        "task is linked to more than one ticket, to avoid a stage "
+        "change on one ticket cascading to its sibling tickets through "
+        "the shared task.",
+    )

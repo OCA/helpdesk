@@ -413,6 +413,11 @@ Only for development or testing purpose, do not use in production.
 <li>Move the ticket to a stage that is configured with a task stage</li>
 <li>Observe the linked task has changed state too</li>
 </ol>
+<p>If a task is linked to more than one ticket, you can flag a stage with
+“Sync Only If Single Task” (on the ticket stage form) to skip the
+automatic synchronization for that stage, so a stage change on one
+ticket does not cascade, through the shared task, to its sibling
+tickets.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h2><a class="toc-backref" href="#toc-entry-3">Bug Tracker</a></h2>
