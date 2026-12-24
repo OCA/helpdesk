@@ -20,5 +20,11 @@ class ProjectTask(models.Model):
             new_stage = (
                 self.stage_id.ticket_stage_ids & ticket.team_id._get_applicable_stages()
             )[:1]
-            if new_stage and ticket.stage_id != new_stage:
-                ticket.stage_id = new_stage
+            if not new_stage or ticket.stage_id == new_stage:
+                continue
+            if (
+                ticket.stage_id.sync_limit_single_task
+                or new_stage.sync_limit_single_task
+            ) and len(self.ticket_ids) != 1:
+                continue
+            ticket.stage_id = new_stage
