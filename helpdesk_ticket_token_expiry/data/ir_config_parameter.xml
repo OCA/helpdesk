@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="helpdesk_ticket_token_expiration_days" model="ir.config_parameter">
+        <field name="key">helpdesk_ticket_token_expiry.expiration_days</field>
+        <field name="value">30</field>
+    </record>
+</odoo>
