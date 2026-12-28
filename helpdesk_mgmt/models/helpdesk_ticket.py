@@ -138,7 +138,7 @@ class HelpdeskTicket(models.Model):
             ("2", "High"),
             ("3", "Very High"),
         ],
-        default="1",
+        default="0",
     )
     attachment_ids = fields.One2many(
         comodel_name="ir.attachment",
