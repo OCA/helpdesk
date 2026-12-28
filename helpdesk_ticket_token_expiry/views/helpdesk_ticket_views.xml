@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ticket_view_form_token_expiration" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.view.form.token.expiration</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_info']/group" position="inside">
+                <field name="token_expiration" readonly="1" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
