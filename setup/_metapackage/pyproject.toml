@@ -1,6 +1,6 @@
 [project]
 name = "odoo-addons-oca-helpdesk"
-version = "17.0.20261124.0"
+version = "17.0.20261229.0"
 dependencies = [
     "odoo-addon-helpdesk_mgmt>=17.0dev,<17.1dev",
     "odoo-addon-helpdesk_mgmt_activity>=17.0dev,<17.1dev",
@@ -28,6 +28,7 @@ dependencies = [
     "odoo-addon-helpdesk_timesheet_time_type>=17.0dev,<17.1dev",
     "odoo-addon-helpdesk_timesheet_time_type_non_billable>=17.0dev,<17.1dev",
     "odoo-addon-helpdesk_type>=17.0dev,<17.1dev",
+    "odoo-addon-helpdesk_type_sla>=17.0dev,<17.1dev",
 ]
 classifiers=[
     "Programming Language :: Python",
