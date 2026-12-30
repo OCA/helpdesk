@@ -1,6 +1,8 @@
 # Copyright 2023 Tecnativa - Víctor Martínez
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 # import odoo.tests
+from lxml import html
+
 from odoo.tests.common import new_test_user, tagged
 
 from odoo.addons.base.tests.common import (
@@ -71,6 +73,20 @@ class TestHelpdeskPortalBase(HttpCaseWithUserPortal):
 
 
 class TestHelpdeskPortal(TestHelpdeskPortalBase):
+    def test_portal_home_shows_tickets_before_the_first_ticket(self):
+        customer = new_test_user(
+            self.env, login="first-ticket-customer", groups="base.group_portal"
+        )
+        self.assertFalse(self.get_new_tickets(customer))
+        self.authenticate(customer.login, customer.login)
+        response = self.url_open("/my")
+        self.assertEqual(response.status_code, 200)
+        cards = html.fromstring(response.content).xpath(
+            "//div[contains(@class, 'o_portal_index_card')][.//a[@href='/my/tickets']]"
+        )
+        self.assertEqual(len(cards), 1)
+        self.assertNotIn("d-none", cards[0].get("class").split())
+
     def test_submit_ticket_01(self):
         self.authenticate("test-basic-user", "test-basic-user")
         self._submit_ticket()
