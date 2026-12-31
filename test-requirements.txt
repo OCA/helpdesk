@@ -1,0 +1,2 @@
+# helpdesk_mgmt and helpdesk_mgmt_project are on the branch.
+odoo-addon-helpdesk_mgmt_sale @ git+https://github.com/OCA/helpdesk@refs/pull/1163/head#subdirectory=helpdesk_mgmt_sale
