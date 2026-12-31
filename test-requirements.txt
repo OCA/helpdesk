@@ -1,0 +1,3 @@
+# helpdesk_mgmt and helpdesk_mgmt_project are on the branch.
+# hr_timesheet_time_control is on the 20.0 branch of OCA/timesheet.
+odoo-addon-helpdesk_mgmt_timesheet @ git+https://github.com/OCA/helpdesk@refs/pull/1183/head#subdirectory=helpdesk_mgmt_timesheet
